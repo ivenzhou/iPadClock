@@ -1,0 +1,79 @@
+# Clock 日历钟
+
+适合在 iPad、平板或电脑浏览器中全屏显示的日历钟。默认显示深圳时间、公历与农历日期、节假日和调休信息、月相、太阳轨迹、当前天气、降雨提示及七天天气预报。
+
+项目由 HTML、CSS 和 JavaScript 组成，无需构建、安装 npm 依赖或配置数据库。任何可以提供静态文件的 Web 服务器都能运行。
+
+## 本地预览
+
+在项目根目录运行以下命令（需要 Python 3）：
+
+```bash
+python3 -m http.server 8000
+```
+
+打开 [本地日历钟](http://localhost:8000/)。在同一局域网的 iPad 上，用 Safari 打开 `http://电脑的局域网IP:8000/`。按 Ctrl+C 停止服务。
+
+可以在网址末尾添加以下参数预览效果，删除参数即可恢复正常显示。
+
+| 参数 | 用途 |
+| --- | --- |
+| `?testNight=1` | 预览夜间效果 |
+| `?testNight=1&testMoon=15` | 预览农历十五的月相，日期可选 1 至 30 |
+| `?testSun=sunrise` | 预览日出动画 |
+| `?testSun=sunset` | 预览日落动画 |
+
+## 修改城市和时区
+
+编辑 `config.js`，保存后刷新页面。
+
+```js
+const clockConfig = {
+  location: '深圳',
+  latitude: 22.54554,
+  longitude: 114.0683,
+  timeZone: 'Asia/Shanghai',
+};
+```
+
+`location` 只控制城市名称。更换城市时，请同时修改纬度、经度和时区。时钟依赖设备的系统时间，请开启自动校时。
+
+中国大陆放假和调休安排维护在 `holidays.js`，目前包含 2026 和 2027 年。新增年份时，按现有格式填写假期起止日期和调休上班日期，月日均使用四位数字，例如 `0101` 表示 1 月 1 日。
+
+## 部署到 Azure App Service
+
+如果使用 Azure 门户中的“Web 应用”，可选择 Linux 和 Node.js。Node.js 环境自带的 PM2 负责提供静态文件。
+
+1. 创建 Web 应用，发布方式选择“代码”，操作系统选择 Linux，运行时选择可用的 Node.js LTS 版本。
+2. 在项目根目录执行以下命令生成部署包，确保解压后可以直接看到 `index.html`。
+
+   ```bash
+   zip -r ../clock.zip index.html clock.css clock.js config.js holidays.js vendor weather-icons
+   ```
+
+3. 使用 Azure CLI 登录并部署。将下面的资源组名和应用名替换为实际值。
+
+   ```bash
+   az login
+   az webapp deploy --resource-group "资源组名" --name "应用名" --src-path ../clock.zip --type zip
+   ```
+
+4. 在 Web 应用的“配置”中找到“启动命令”，填入以下命令并保存。
+
+   ```bash
+   pm2 serve /home/site/wwwroot --no-daemon
+   ```
+
+5. 重启应用，打开 Azure 门户“概述”中的默认域名。确认时间正常跳动、农历日期正确，并检查天气图标及七天预报是否加载。
+
+也可以使用 Azure Static Web Apps，直接发布项目根目录的静态文件，无需 PM2 启动命令。
+
+参考 [Azure Node.js 运行环境](https://learn.microsoft.com/zh-cn/azure/app-service/configure-language-nodejs) 和 [ZIP 部署说明](https://learn.microsoft.com/zh-cn/azure/app-service/deploy-zip)。
+
+## 天气数据与排查
+
+浏览器每 10 分钟向 [Open-Meteo](https://open-meteo.com/) 请求天气数据，并尝试将当前天气和预报缓存在本机浏览器的 localStorage 中。
+
+- **时钟正常，天气不更新** — 在显示时钟的设备上检查网络及 `api.open-meteo.com` 的可访问性。请求由浏览器直接发出，部署到 Azure 后仍需在实际使用的网络上测试。
+- **天气图标或农历功能异常** — 检查部署包是否包含完整的 `weather-icons/` 和 `vendor/lunar-javascript/` 目录。
+- **打开网站仍显示 Azure 默认页面** — 检查 `/home/site/wwwroot/index.html` 是否存在，确认压缩包没有多套一层项目目录，再查看启动命令和应用日志。

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0c151c">
+  <title>日历钟</title>
+  <link rel="stylesheet" href="clock.css?v=35">
+  <script defer src="config.js?v=3"></script>
+  <script defer src="holidays.js?v=3"></script>
+  <script defer src="vendor/lunar-javascript/lunar.js?v=1.7.8"></script>
+  <script defer src="clock.js?v=40"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="label">日历钟</div>
+      <div id="location" class="location"></div>
+    </header>
+    <section class="clock" aria-label="时间与日期">
+      <div class="time-row">
+        <canvas id="sun-path" aria-hidden="true"></canvas>
+        <div id="sky-weather" aria-hidden="true"></div>
+        <span id="moon-phase" role="img" hidden></span>
+        <time id="time">--:--</time>
+        <span id="seconds" aria-hidden="true">--</span>
+      </div>
+      <p id="date"></p>
+      <p id="lunar"></p>
+      <p id="holiday" hidden></p>
+    </section>
+    <section class="weather current-weather" aria-label="当前天气">
+      <div class="current-conditions">
+        <div class="conditions">
+          <span id="icon" aria-hidden="true"><img src="weather-icons/not-available.svg" alt=""></span>
+          <div><div class="label">当前天气</div><div id="condition">正在读取</div></div>
+        </div>
+        <div class="rain">
+          <div class="label">预计下雨</div>
+          <div class="rain-value">
+            <div id="next-rain">正在读取</div>
+            <div id="next-rain-probability" hidden></div>
+          </div>
+        </div>
+      </div>
+      <div class="metric temperature">
+        <div><div class="label">气温</div><div id="temperature" class="value">—</div></div>
+        <div class="temperature-range" aria-label="今日预报气温">
+          <div>最高 <span id="today-high">—</span></div>
+          <div>最低 <span id="today-low">—</span></div>
+        </div>
+      </div>
+      <div class="metric"><div class="label">相对湿度</div><div id="humidity" class="value">—</div></div>
+      <div class="metric"><div class="label">当前紫外线</div><div id="uv-index" class="value">—</div></div>
+    </section>
+    <section class="weather forecast" aria-label="明日预报">
+      <div class="conditions">
+        <span id="forecast-icon" aria-hidden="true"></span>
+        <div><div class="label">明日预报 <span id="forecast-date"></span></div><div id="forecast-condition">正在读取</div></div>
+      </div>
+      <div class="metric"><div class="label">最低／最高气温</div><div id="forecast-temperature" class="value">—</div></div>
+      <div class="metric"><div class="label">平均相对湿度</div><div id="forecast-humidity" class="value">—</div></div>
+      <div class="metric"><div class="label">明天最高紫外线</div><div id="forecast-uv-index" class="value">—</div></div>
+      <ul id="week-forecast" aria-label="今天起七天预报"></ul>
+    </section>
+    <footer>
+      <a href="https://open-meteo.com/">Open-Meteo</a>
+      <span id="weather-status" role="status"></span>
+    </footer>
+  </main>
+  <div id="sun-animation" hidden aria-hidden="true">
+    <div class="sun-animation-sky"><div class="sun-animation-disc"></div></div>
+    <div class="sun-animation-water"></div>
+  </div>
+</body>
+</html>
