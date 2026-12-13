@@ -117,10 +117,11 @@ header .label { color: var(--mint); }
 #seconds { color: var(--mint); font-size: clamp(23px, min(5vw, 7vh), 60px); }
 .calendar-line {
   display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center;
-  column-gap: .65em; row-gap: .15em; margin: .45em 0 .2em;
+  column-gap: .25em; row-gap: .15em; margin: .45em 0 .2em;
   font-size: clamp(20px, min(3.9vw, 5.3vh), 45px); font-weight: 600;
 }
 .calendar-line p { margin: 0; }
+#date { font-size: 1.09em; }
 #lunar { color: var(--muted); }
 #holiday { font-size: clamp(16px, 2.2vw, 23px); margin: .35em 0 0; }
 #holiday { color: var(--mint); }
