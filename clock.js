@@ -297,9 +297,7 @@ function rainDayLabel(today, rainDate) {
   const start = new Date(today + 'T00:00:00Z');
   const target = new Date(rainDate + 'T00:00:00Z');
   const dayOffset = (target - start) / 86400000;
-  if (dayOffset === 1) return translateClock('明天');
-  const daysUntilSunday = (7 - start.getUTCDay()) % 7;
-  return dayOffset <= daysUntilSunday
+  return dayOffset > 0 && dayOffset <= 7
     ? shortWeekday.format(target)
     : rainDate.slice(5).replace('-', '/');
 }
