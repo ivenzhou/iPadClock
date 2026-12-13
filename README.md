@@ -40,7 +40,13 @@ const clockConfig = {
 
 中国大陆放假和调休安排维护在 `holidays.js`，目前包含 2026 和 2027 年。新增年份时，按现有格式填写假期起止日期和调休上班日期，月日均使用四位数字，例如 `0101` 表示 1 月 1 日。
 
-## 部署到 Azure App Service
+## GitHub Actions 自动发布
+
+推送到 `main` 后，[发布工作流](https://github.com/ivenzhou/iPadClock/actions/workflows/main_clock.yml) 会检查 JavaScript 语法，打包静态文件，使用已有的 Azure OIDC 配置登录，并部署到 `Clock` 的 Production 环境。工作流同时设置 PM2 启动命令，无需执行 npm install。
+
+手动重新发布时，在 GitHub 的 Actions 中选择 **Deploy Clock to Azure**，点击 **Run workflow** 并选择 `main`。访问地址以 Azure 门户中该应用的默认域名为准，无需添加端口号。
+
+## 手动部署到 Azure App Service（可选）
 
 如果使用 Azure 门户中的“Web 应用”，可选择 Linux 和 Node.js。Node.js 环境自带的 PM2 负责提供静态文件。
 
