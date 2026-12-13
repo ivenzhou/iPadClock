@@ -21,10 +21,10 @@ jobs:
 
       - name: Check scripts and package static site
         run: |
-          for file in config.js holidays.js clock.js location.js vendor/lunar-javascript/lunar.js; do
+          for file in config.js holidays.js clock.js language.js location.js vendor/lunar-javascript/lunar.js; do
             node --check "$file"
           done
-          zip -qr -MM site.zip index.html clock.css clock.js location.js config.js holidays.js vendor weather-icons
+          zip -qr -MM site.zip index.html clock.css clock.js language.js location.js config.js holidays.js vendor weather-icons
 
       - name: Login to Azure
         uses: azure/login@v2

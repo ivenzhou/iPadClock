@@ -64,7 +64,7 @@ const clockConfig = {
 2. 在项目根目录执行以下命令生成部署包，确保解压后可以直接看到 `index.html`。
 
    ```bash
-   zip -r ../clock.zip index.html clock.css clock.js location.js config.js holidays.js vendor weather-icons
+   zip -r ../clock.zip index.html clock.css clock.js language.js location.js config.js holidays.js vendor weather-icons
    ```
 
 3. 使用 Azure CLI 登录并部署。将下面的资源组名和应用名替换为实际值。

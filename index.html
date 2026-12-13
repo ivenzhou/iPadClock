@@ -7,17 +7,25 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0c151c">
   <title>日历钟</title>
-  <link rel="stylesheet" href="clock.css?v=36">
+  <link rel="stylesheet" href="clock.css?v=37">
   <script defer src="config.js?v=3"></script>
   <script defer src="holidays.js?v=3"></script>
   <script defer src="vendor/lunar-javascript/lunar.js?v=1.7.8"></script>
-  <script defer src="location.js?v=1"></script>
-  <script defer src="clock.js?v=41"></script>
+  <script defer src="language.js?v=1"></script>
+  <script defer src="location.js?v=2"></script>
+  <script defer src="clock.js?v=42"></script>
 </head>
 <body>
   <main>
     <header>
-      <div class="label">日历钟</div>
+      <div class="clock-heading">
+        <span class="label" data-clock-text>日历钟</span>
+        <div class="clock-languages" role="group" aria-label="Language">
+          <button type="button" data-clock-language="zh-Hant" aria-label="繁體中文">繁</button>
+          <button type="button" data-clock-language="zh-Hans" aria-label="简体中文">简</button>
+          <button type="button" data-clock-language="en" aria-label="English">En</button>
+        </div>
+      </div>
       <button id="location" class="location" aria-haspopup="dialog" title="设置位置"></button>
     </header>
     <section class="clock" aria-label="时间与日期">
@@ -36,34 +44,34 @@
       <div class="current-conditions">
         <div class="conditions">
           <span id="icon" aria-hidden="true"><img src="weather-icons/not-available.svg" alt=""></span>
-          <div><div class="label">当前天气</div><div id="condition">正在读取</div></div>
+          <div><div class="label"><span data-clock-text>当前天气</span></div><div id="condition"><span data-clock-text>正在读取</span></div></div>
         </div>
         <div class="rain">
-          <div class="label">预计下雨</div>
+          <div class="label"><span data-clock-text>预计下雨</span></div>
           <div class="rain-value">
-            <div id="next-rain">正在读取</div>
+            <div id="next-rain"><span data-clock-text>正在读取</span></div>
             <div id="next-rain-probability" hidden></div>
           </div>
         </div>
       </div>
       <div class="metric temperature">
-        <div><div class="label">气温</div><div id="temperature" class="value">—</div></div>
+        <div><div class="label"><span data-clock-text>气温</span></div><div id="temperature" class="value">—</div></div>
         <div class="temperature-range" aria-label="今日预报气温">
-          <div>最高 <span id="today-high">—</span></div>
-          <div>最低 <span id="today-low">—</span></div>
+          <div><span data-clock-text>最高</span> <span id="today-high">—</span></div>
+          <div><span data-clock-text>最低</span> <span id="today-low">—</span></div>
         </div>
       </div>
-      <div class="metric"><div class="label">相对湿度</div><div id="humidity" class="value">—</div></div>
-      <div class="metric"><div class="label">当前紫外线</div><div id="uv-index" class="value">—</div></div>
+      <div class="metric"><div class="label"><span data-clock-text>相对湿度</span></div><div id="humidity" class="value">—</div></div>
+      <div class="metric"><div class="label"><span data-clock-text>当前紫外线</span></div><div id="uv-index" class="value">—</div></div>
     </section>
     <section class="weather forecast" aria-label="明日预报">
       <div class="conditions">
         <span id="forecast-icon" aria-hidden="true"></span>
-        <div><div class="label">明日预报 <span id="forecast-date"></span></div><div id="forecast-condition">正在读取</div></div>
+        <div><div class="label"><span data-clock-text>明日预报</span> <span id="forecast-date"></span></div><div id="forecast-condition"><span data-clock-text>正在读取</span></div></div>
       </div>
-      <div class="metric"><div class="label">最低／最高气温</div><div id="forecast-temperature" class="value">—</div></div>
-      <div class="metric"><div class="label">平均相对湿度</div><div id="forecast-humidity" class="value">—</div></div>
-      <div class="metric"><div class="label">明天最高紫外线</div><div id="forecast-uv-index" class="value">—</div></div>
+      <div class="metric"><div class="label"><span data-clock-text>最低／最高气温</span></div><div id="forecast-temperature" class="value">—</div></div>
+      <div class="metric"><div class="label"><span data-clock-text>平均相对湿度</span></div><div id="forecast-humidity" class="value">—</div></div>
+      <div class="metric"><div class="label"><span data-clock-text>明天最高紫外线</span></div><div id="forecast-uv-index" class="value">—</div></div>
       <ul id="week-forecast" aria-label="今天起七天预报"></ul>
     </section>
     <footer>
@@ -76,26 +84,26 @@
     <div class="sun-animation-water"></div>
   </div>
   <dialog id="places" aria-labelledby="place-title">
-    <div class="place-row"><h2 id="place-title">设置位置</h2><button id="dismiss" aria-label="关闭">×</button></div>
+    <div class="place-row"><h2 id="place-title"><span data-clock-text>设置位置</span></h2><button id="dismiss" aria-label="关闭">×</button></div>
     <p id="current-place"></p>
-    <button id="auto-place">根据 IP 自动定位</button>
+    <button id="auto-place"><span data-clock-text>根据 IP 自动定位</span></button>
     <form id="address-form">
-      <label for="address">搜索地址</label>
+      <label for="address"><span data-clock-text>搜索地址</span></label>
       <div class="place-row">
         <input id="address" type="search" placeholder="城市、街道或地标" required maxlength="150">
-        <button>搜索</button>
+        <button><span data-clock-text>搜索</span></button>
       </div>
       <div id="matches"></div>
-      <small>地址搜索由 Photon 提供 · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 贡献者</a></small>
+      <small><span data-clock-text>地址搜索由 Photon 提供 · </span><a href="https://www.openstreetmap.org/copyright"><span data-clock-text>© OpenStreetMap 贡献者</span></a></small>
     </form>
     <form id="gps-form">
-      <label for="gps">GPS 坐标（纬度，经度）</label>
+      <label for="gps"><span data-clock-text>GPS 坐标（纬度，经度）</span></label>
       <input id="gps" placeholder="例如 22.54554, 114.0683" required>
       <input id="nickname" placeholder="地点名称（选填）" aria-label="地点名称" maxlength="24">
-      <button>使用坐标</button>
+      <button><span data-clock-text>使用坐标</span></button>
     </form>
     <div id="place-status" role="status"></div>
-    <small>手动位置保存在本浏览器。IP 定位由 IPWhois 或 IPinfo 提供，仅精确到城市附近。坐标用于向 Open-Meteo 查询时区和天气。</small>
+    <small><span data-clock-text>手动位置保存在本浏览器。IP 定位由 IPWhois 或 IPinfo 提供，仅精确到城市附近。坐标用于向 Open-Meteo 查询时区和天气。</span></small>
   </dialog>
 </body>
 </html>

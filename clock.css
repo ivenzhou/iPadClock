@@ -278,3 +278,16 @@ button.location {
 #matches button { text-align: left; color: var(--mint); background: #203940; overflow-wrap: anywhere; }
 #matches button, #gps-form > :nth-child(n+3), #place-status:not(:empty) { margin-top: 8px; }
 #place-status { color: #ffda9f; }
+
+.clock-heading, .clock-languages { display: flex; align-items: center; gap: 4px; }
+.clock-heading { gap: 8px; }
+.clock-heading > .label { white-space: nowrap; }
+.clock-languages button {
+  font: inherit; font-size: .82rem; color: var(--muted);
+  background: transparent; border: 1px solid transparent; border-radius: 6px;
+  min-width: 32px; min-height: 32px; cursor: pointer;
+}
+.clock-languages button[aria-pressed="true"] {
+  color: var(--mint); border-color: var(--line); background: #203940;
+}
+header .location { min-width: 0; }

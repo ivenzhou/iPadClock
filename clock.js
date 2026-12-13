@@ -2,18 +2,20 @@ const byId = id => document.getElementById(id);
 const { location: place, latitude, longitude, timeZone } = clockConfig;
 const chinese = new Intl.DateTimeFormat('zh-Hans-u-ca-chinese', { timeZone, month: 'long', day: 'numeric' });
 const dateParts = new Intl.DateTimeFormat('en-GB', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
-const weekday = new Intl.DateTimeFormat('zh-Hans', { timeZone, weekday: 'long' });
+const englishLunar = new Intl.DateTimeFormat('en-u-ca-chinese', {timeZone, month: 'numeric', day: 'numeric'});
+const englishDate = new Intl.DateTimeFormat('en', {timeZone, dateStyle: 'full'});
+const weekday = new Intl.DateTimeFormat(clockLocale, { timeZone, weekday: 'long' });
 const hours = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
 const lunarDays = '初一 初二 初三 初四 初五 初六 初七 初八 初九 初十 十一 十二 十三 十四 十五 十六 十七 十八 十九 二十 廿一 廿二 廿三 廿四 廿五 廿六 廿七 廿八 廿九 三十'.split(' ');
 const moonPhases = [
-  [1, '🌑', '新月'],
-  [6, '🌒', '娥眉月'],
-  [8, '🌓', '上弦月'],
-  [13, '🌔', '盈凸月'],
-  [16, '🌕', '满月'],
-  [21, '🌖', '亏凸月'],
-  [23, '🌗', '下弦月'],
-  [30, '🌘', '残月'],
+  [1, '🌑', translateClock('新月')],
+  [6, '🌒', translateClock('娥眉月')],
+  [8, '🌓', translateClock('上弦月')],
+  [13, '🌔', translateClock('盈凸月')],
+  [16, '🌕', translateClock('满月')],
+  [21, '🌖', translateClock('亏凸月')],
+  [23, '🌗', translateClock('下弦月')],
+  [30, '🌘', translateClock('残月')],
 ];
 const festivals = { '正月:1': '春节', '正月:15': '元宵节', '五月:5': '端午节', '七月:7': '七夕', '八月:15': '中秋节', '九月:9': '重阳节' };
 const parts = (format, date) => Object.fromEntries(format.formatToParts(date).map(({ type, value }) => [type, value]));
@@ -53,7 +55,9 @@ function renderClock(now = new Date()) {
   shownDay = key;
 
   const dayName = weekday.format(now);
-  byId('date').textContent = `${year} 年 ${Number(month)} 月 ${Number(day)} 日　${dayName}`;
+  byId('date').textContent = clockLocale === 'en'
+    ? englishDate.format(now)
+    : `${year} 年 ${Number(month)} 月 ${Number(day)} 日　${dayName}`;
   const lunar = parts(chinese, now);
   const moon = byId('moon-phase');
   const localLunar = window.Solar?.fromYmd(Number(year), Number(month), Number(day)).getLunar();
@@ -66,17 +70,19 @@ function renderClock(now = new Date()) {
     moon.setAttribute('aria-label', phase[2]);
   }
   const lunarMonth = lunar.month === '一月' ? '正月' : lunar.month;
-  const lunarDate = `农历 ${lunarMonth}${lunarDays[Number(lunar.day) - 1] || lunar.day}`;
+  const lunarDate = clockLocale === 'en'
+    ? `Lunar calendar · ${englishLunar.format(now)}`
+    : `${clockLocale === 'zh-Hant' ? '農曆' : '农历'} ${lunarMonth}${lunarDays[Number(lunar.day) - 1] || lunar.day}`;
   const solarTerm = localLunar?.getJieQi();
-  byId('lunar').textContent = solarTerm ? `${lunarDate} · ${solarTerm}` : lunarDate;
+  byId('lunar').textContent = solarTerm ? `${lunarDate} · ${translateClock(solarTerm)}` : lunarDate;
 
   const festival = festivals[lunarMonth + ':' + Number(lunar.day)];
   const calendar = mainlandHolidays[year];
   const monthDay = month + day;
   const holidayName = calendar?.breaks.find(([start, end]) => monthDay >= start && monthDay <= end)?.[2];
   const isWorkday = calendar?.workdays.includes(monthDay);
-  const official = holidayName ? holidayName + '假期' : (isWorkday ? '调休上班' : '');
-  const labels = [festival === holidayName ? '' : festival, official].filter(Boolean);
+  const official = holidayName ? clockLocale === 'en' ? translateClock(holidayName) + ' holiday' : translateClock(holidayName) + '假期' : (isWorkday ? translateClock('调休上班') : '');
+  const labels = [festival === holidayName ? '' : translateClock(festival), official].filter(Boolean);
   const holiday = byId('holiday');
   holiday.textContent = labels.join(' · ');
   holiday.hidden = labels.length === 0;
@@ -123,17 +129,17 @@ function animateFullHour() {
 }
 
 const weatherGroups = [
-  [[3], 'overcast', '阴天'], [[45, 48], 'fog', '有雾'],
-  [[51, 53, 55], 'drizzle', '毛毛雨'], [[56, 57, 66, 67], 'sleet', '冻雨'],
-  [[61, 63, 65], 'rain', '下雨'], [[80, 81, 82], 'rain', '阵雨'],
-  [[71, 73, 75, 77, 85, 86], 'snow', '下雪'], [[95, 96, 99], 'thunderstorms-rain', '雷暴'],
+  [[3], 'overcast', translateClock('阴天')], [[45, 48], 'fog', translateClock('有雾')],
+  [[51, 53, 55], 'drizzle', translateClock('毛毛雨')], [[56, 57, 66, 67], 'sleet', translateClock('冻雨')],
+  [[61, 63, 65], 'rain', translateClock('下雨')], [[80, 81, 82], 'rain', translateClock('阵雨')],
+  [[71, 73, 75, 77, 85, 86], 'snow', translateClock('下雪')], [[95, 96, 99], 'thunderstorms-rain', translateClock('雷暴')],
 ];
 
 function describeWeather(code, isDay) {
   const period = isDay ? 'day' : 'night';
-  if (code === 0) return [null, `clear-${period}`, '晴朗'];
-  if (code === 1 || code === 2) return [null, `partly-cloudy-${period}`, '局部多云'];
-  return weatherGroups.find(([codes]) => codes.includes(code)) || [null, 'not-available', '天气未明'];
+  if (code === 0) return [null, `clear-${period}`, translateClock('晴朗')];
+  if (code === 1 || code === 2) return [null, `partly-cloudy-${period}`, translateClock('局部多云')];
+  return weatherGroups.find(([codes]) => codes.includes(code)) || [null, 'not-available', translateClock('天气未明')];
 }
 
 function renderWeatherIcon(container, icon) {
@@ -162,10 +168,10 @@ function renderWeather(current, stale = false) {
   byId('temperature').textContent = `${Math.round(current.temperature_2m)}°C`;
   byId('humidity').textContent = `${Math.round(current.relative_humidity_2m)}%`;
   const observedAt = new Date(current.time * 1000);
-  const timestamp = new Intl.DateTimeFormat('zh-Hans', {
+  const timestamp = new Intl.DateTimeFormat(clockLocale, {
     timeZone, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
   }).format(observedAt);
-  byId('weather-status').textContent = (stale ? '上次数据 ' : '数据时间 ') + timestamp;
+  byId('weather-status').textContent = (stale ? translateClock('上次数据 ') : translateClock('数据时间 ')) + timestamp;
 }
 
 function skyEffect(code, isDay) {
@@ -210,8 +216,8 @@ async function refreshWeather() {
   } catch {
     if (latestWeather) renderWeather(latestWeather, true);
     else {
-      byId('condition').textContent = '暂时无法获取';
-      byId('weather-status').textContent = '稍后自动重试';
+      byId('condition').textContent = translateClock('暂时无法获取');
+      byId('weather-status').textContent = translateClock('稍后自动重试');
     }
   } finally {
     clearTimeout(timeout);
@@ -252,7 +258,7 @@ function renderRain(now = new Date()) {
   const probability = byId('next-rain-probability');
   probability.hidden = true;
   if (!rainForecast || forecastUnavailable) {
-    cell.textContent = forecastUnavailable ? '暂时无法获取' : '正在读取';
+    cell.textContent = forecastUnavailable ? translateClock('暂时无法获取') : translateClock('正在读取');
     return;
   }
   const { year, month, day } = parts(dateParts, now);
@@ -261,7 +267,7 @@ function renderRain(now = new Date()) {
   const localTime = `${today}T${hour}:${minute}`;
   const next = rainForecast.find(slot => slot.start >= localTime && slot.amount >= 0.1);
   if (!next) {
-    cell.textContent = '未来七天暂无雨';
+    cell.textContent = translateClock('未来七天暂无雨');
     return;
   }
   const date = rainDayLabel(today, next.start.slice(0, 10));
@@ -272,14 +278,14 @@ function renderRain(now = new Date()) {
   }
 }
 
-const shortWeekday = new Intl.DateTimeFormat('zh-Hans', { weekday: 'short', timeZone: 'UTC' });
+const shortWeekday = new Intl.DateTimeFormat(clockLocale, { weekday: 'short', timeZone: 'UTC' });
 
 function rainDayLabel(today, rainDate) {
   if (rainDate === today) return '';
   const start = new Date(today + 'T00:00:00Z');
   const target = new Date(rainDate + 'T00:00:00Z');
   const dayOffset = (target - start) / 86400000;
-  if (dayOffset === 1) return '明天';
+  if (dayOffset === 1) return translateClock('明天');
   const daysUntilSunday = (7 - start.getUTCDay()) % 7;
   return dayOffset <= daysUntilSunday
     ? shortWeekday.format(target)
@@ -298,11 +304,11 @@ function renderWeekForecast() {
     const forecast = forecastDays?.[date.toISOString().slice(0, 10)];
     const [, icon, description] = forecast
       ? describeWeather(forecast.code, true)
-      : [null, 'not-available', '暂无预报'];
+      : [null, 'not-available', translateClock('暂无预报')];
     const day = document.createElement('li');
     const weather = document.createElement('div');
     weather.className = 'week-weather';
-    weather.append(offset === 0 ? '今天' : shortWeekday.format(date));
+    weather.append(offset === 0 ? translateClock('今天') : shortWeekday.format(date));
     const symbol = document.createElement('span');
     symbol.className = 'week-icon';
     symbol.title = description;
@@ -315,7 +321,7 @@ function renderWeekForecast() {
       const rain = document.createElement('span');
       rain.className = 'week-rain';
       rain.textContent = `${forecast.rainProbability}%`;
-      rain.title = '当天最大小时降水概率';
+      rain.title = translateClock('当天最大小时降水概率');
       weather.append(rain);
     }
     const temperature = document.createElement('span');
@@ -457,7 +463,7 @@ document.addEventListener('keydown', event => {
 function formatUvIndex(value) {
   if (!Number.isFinite(value)) return '—';
   const index = Math.round(value);
-  const level = index < 3 ? '低' : index < 6 ? '中等' : index < 8 ? '高' : index < 11 ? '很高' : '极高';
+  const level = index < 3 ? translateClock('低') : index < 6 ? translateClock('中等') : index < 8 ? translateClock('高') : index < 11 ? translateClock('很高') : translateClock('极高');
   return `${index} · ${level}`;
 }
 
@@ -473,15 +479,15 @@ function renderForecast() {
   byId('forecast-date').textContent = date.slice(5).replace('-', '/');
   if (!forecast) {
     renderWeatherIcon(byId('forecast-icon'), 'not-available');
-    byId('forecast-condition').textContent = forecastUnavailable ? '暂时无法获取' : '正在读取';
+    byId('forecast-condition').textContent = forecastUnavailable ? translateClock('暂时无法获取') : translateClock('正在读取');
     byId('forecast-temperature').textContent = '—';
     byId('forecast-humidity').textContent = '—';
     return;
   }
   const [, icon, label] = describeWeather(forecast.code, true);
   renderWeatherIcon(byId('forecast-icon'), icon);
-  const rain = Number.isFinite(forecast.rainProbability) ? ` · 降雨 ${forecast.rainProbability}%` : '';
-  byId('forecast-condition').textContent = label + rain + (forecastStale ? '（上次预报）' : '');
+  const rain = Number.isFinite(forecast.rainProbability) ? ` · ${translateClock('降雨')} ${forecast.rainProbability}%` : '';
+  byId('forecast-condition').textContent = label + rain + (forecastStale ? translateClock('（上次预报）') : '');
   byId('forecast-temperature').textContent = `${Math.round(forecast.low)}～${Math.round(forecast.high)}°C`;
   byId('forecast-humidity').textContent = Number.isFinite(forecast.humidity) ? `${Math.round(forecast.humidity)}%` : '—';
 }
@@ -547,7 +553,7 @@ async function refreshForecast() {
   }
 }
 
-byId('location').textContent = place;
+byId('location').textContent = clockConfig.mode ? place : translateClock(place);
 renderClock();
 renderForecast();
 drawSunPath();

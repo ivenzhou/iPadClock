@@ -23,12 +23,12 @@
   const describe = mode => {
     el('current-place').textContent = mode + ' · ' + clockConfig.location + ' · ' + clockConfig.timeZone;
   };
-  describe(manual ? '手动设置' : 'IP 自动定位');
+  describe(manual ? translateClock('手动设置') : translateClock('IP 自动定位'));
   label.onclick = () => {
     if (pending) {
       cancel();
       label.textContent = clockConfig.location;
-      describe(saved ? '上次定位' : '默认位置');
+      describe(saved ? translateClock('上次定位') : translateClock('默认位置'));
     }
     dialog.showModal();
     dialog.scrollTop = 0;
@@ -70,7 +70,7 @@
     try {
       localStorage.setItem(key, JSON.stringify(point));
     } catch {
-      status.textContent = '无法保存位置，请允许此网站使用本地存储。';
+      status.textContent = translateClock('无法保存位置，请允许此网站使用本地存储。');
       return;
     }
     // Reload so all date formatters, forecast caches and timers use the same location.
@@ -78,13 +78,13 @@
   }
 
   function locate(background) {
-    if (background) label.textContent = '定位中…';
-    const message = '正在查询 IP 位置…';
+    if (background) label.textContent = translateClock('定位中…');
+    const message = translateClock('正在查询 IP 位置…');
     const failed = () => {
-      status.textContent = 'IP 定位失败，请重试或手动设置。';
+      status.textContent = translateClock('IP 定位失败，请重试或手动设置。');
       if (background) {
-        label.textContent = clockConfig.location + (saved ? '（上次）' : '（默认）');
-        describe(saved ? '上次定位' : '默认位置');
+        label.textContent = clockConfig.location + (saved ? translateClock('（上次）') : translateClock('（默认）'));
+        describe(saved ? translateClock('上次定位') : translateClock('默认位置'));
       }
     };
     const backup = () => request('https://ipinfo.io/json', message, data => {
@@ -108,9 +108,9 @@
 
   function select(location, latitude, longitude) {
     const params = new URLSearchParams({latitude, longitude, timezone: 'auto', forecast_days: 1});
-    request('https://api.open-meteo.com/v1/forecast?' + params, '正在确认时区…',
+    request('https://api.open-meteo.com/v1/forecast?' + params, translateClock('正在确认时区…'),
       data => apply({mode: 'manual', location, latitude, longitude, timeZone: data.timezone}),
-      () => { status.textContent = '无法获取时区，请检查网络及坐标后重试。'; });
+      () => { status.textContent = translateClock('无法获取时区，请检查网络及坐标后重试。'); });
   }
 
   el('gps-form').onsubmit = event => {
@@ -120,7 +120,7 @@
     const [lat, lon] = pair.map(Number);
     if (pair.length !== 2 || !pair.every(v => /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(v)) ||
         !valid({latitude: lat, longitude: lon})) {
-      status.textContent = '请先输入纬度（−90 至 90），再输入经度（−180 至 180）。';
+      status.textContent = translateClock('请先输入纬度（−90 至 90），再输入经度（−180 至 180）。');
       return;
     }
     select(el('nickname').value.trim() || lat + ', ' + lon, lat, lon);
@@ -137,7 +137,7 @@
     if (!q) return;
     matches.replaceChildren();
     request('https://photon.komoot.io/api/?' + new URLSearchParams({q, limit: 5}),
-      '正在搜索…', data => {
+      translateClock('正在搜索…'), data => {
         for (const {properties: p, geometry} of data.features) {
           const [longitude, latitude] = geometry.coordinates;
           if (!valid({latitude, longitude})) continue;
@@ -150,7 +150,7 @@
           button.onclick = () => select(names[0], latitude, longitude);
           matches.append(button);
         }
-        if (!matches.children.length) status.textContent = '未找到地址，请换个关键词或输入坐标。';
-      }, () => { status.textContent = '地址搜索失败，请重试或输入坐标。'; });
+        if (!matches.children.length) status.textContent = translateClock('未找到地址，请换个关键词或输入坐标。');
+      }, () => { status.textContent = translateClock('地址搜索失败，请重试或输入坐标。'); });
   };
 })();
