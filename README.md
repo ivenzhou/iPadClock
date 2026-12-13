@@ -1,6 +1,6 @@
 # Clock 日历钟
 
-适合在 iPad、平板或电脑浏览器中全屏显示的日历钟。默认显示深圳时间、公历与农历日期、节假日和调休信息、月相、太阳轨迹、当前天气、降雨提示及七天天气预报。
+适合在 iPad、平板或电脑浏览器中全屏显示的日历钟。按所选位置显示当地时间、公历与农历日期、节假日和调休信息、月相、太阳轨迹、当前天气、降雨提示及七天天气预报。
 
 项目由 HTML、CSS 和 JavaScript 组成，无需构建、安装 npm 依赖或配置数据库。任何可以提供静态文件的 Web 服务器都能运行。
 
@@ -23,7 +23,17 @@ python3 -m http.server 8000
 | `?testSun=sunrise` | 预览日出动画 |
 | `?testSun=sunset` | 预览日落动画 |
 
-## 修改城市和时区
+## 设置位置
+
+点击右上角地名可切换位置。更改后页面会自动刷新，时钟、日期、天气和日出日落一起切换。
+
+- **自动定位** — 默认在打开页面时按浏览器公网 IP 估算城市，结果缓存 10 分钟。VPN、代理和移动网络可能影响精度。查询失败时沿用上次自动位置或默认深圳。
+- **搜索地址** — 输入城市、街道或地标，点击搜索，再从候选列表选择。地图数据不完整时可改用坐标。
+- **GPS 坐标** — 输入十进制度数，纬度在前，例如 `22.54554, 114.0683`。南纬和西经使用负数，可以自定义显示名称。
+
+手动位置保存在当前浏览器的 localStorage 中，直到切回自动定位或清除网站数据。自动模式向 IPWhois 查询，失败时尝试 IPinfo。搜索词提交给 Photon，所选坐标发送至 Open-Meteo 查询时区和天气。无需授予浏览器 GPS 权限。
+
+## 修改备用城市和时区
 
 编辑 `config.js`，保存后刷新页面。
 
@@ -54,7 +64,7 @@ const clockConfig = {
 2. 在项目根目录执行以下命令生成部署包，确保解压后可以直接看到 `index.html`。
 
    ```bash
-   zip -r ../clock.zip index.html clock.css clock.js config.js holidays.js vendor weather-icons
+   zip -r ../clock.zip index.html clock.css clock.js location.js config.js holidays.js vendor weather-icons
    ```
 
 3. 使用 Azure CLI 登录并部署。将下面的资源组名和应用名替换为实际值。

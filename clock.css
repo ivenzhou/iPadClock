@@ -246,3 +246,35 @@ footer a { color: inherit; text-underline-offset: 3px; }
   .sun-animation-disc { animation: none; top: 68%; }
   #sun-animation[data-event="sunset"] .sun-animation-sky::before { opacity: 1; }
 }
+
+.location, #places button, #places input {
+  font: inherit; color: inherit; background: transparent; border: 0;
+}
+.location, #places button { cursor: pointer; }
+button.location {
+  max-width: 68%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-weight: 600; padding: 8px 0 8px 8px; margin-block: -8px;
+}
+.location::after { content: ' ⌄'; color: var(--mint); }
+#places {
+  width: min(420px, 94vw); max-height: 90vh; overflow: auto;
+  color: inherit; background: #13262e; border: 1px solid var(--line);
+  border-radius: 20px; padding: 20px; font-size: 16px;
+}
+#places::backdrop { background: #02090dcc; }
+.place-row { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+#places h2 { margin: 0; font-size: 21px; }
+#places p, #places small, #places a { color: var(--muted); overflow-wrap: anywhere; }
+#places small { display: block; margin-top: 10px; }
+#places form { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 16px; }
+#places button, #places input {
+  border-radius: 10px; padding: 10px 12px; min-height: 44px; width: 100%;
+}
+#places input { min-width: 0; background: #0a1921; border: 1px solid var(--line); }
+#places button { color: #102429; background: var(--mint); font-weight: 600; }
+#places .place-row button { width: auto; flex-shrink: 0; }
+#places #dismiss { font-size: 26px; background: transparent; color: var(--muted); padding: 0 10px; }
+#places label { display: block; margin-bottom: 8px; }
+#matches button { text-align: left; color: var(--mint); background: #203940; overflow-wrap: anywhere; }
+#matches button, #gps-form > :nth-child(n+3), #place-status:not(:empty) { margin-top: 8px; }
+#place-status { color: #ffda9f; }
