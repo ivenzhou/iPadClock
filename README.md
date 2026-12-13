@@ -56,6 +56,12 @@ const clockConfig = {
 
 手动重新发布时，在 GitHub 的 Actions 中选择 **Deploy Clock to Azure**，点击 **Run workflow** 并选择 `main`。访问地址以 Azure 门户中该应用的默认域名为准，无需添加端口号。
 
+### 发布版本
+
+左下角显示 `vA.B.C bD`，以首个提交作为 `v1.0.0 b1`。每个进入 `main` 第一父链的提交都会把构建号加一。提交标题用 `feat:` 表示新功能，增加 B 并将 C 归零。用 `feat!:` 等带 `!:` 的提交标题或 `BREAKING CHANGE:` 正文标记大版本，增加 A 并将 B、C 归零。其他提交增加 C。重复部署同一提交保留原版本号。
+
+保持网页打开时，钟面会在所选地点的 00:15 检查版本。若当时休眠，页面恢复显示后会补查。发现新版后自动重新载入，位置设置窗口打开时会等到关闭再更新。
+
 ## 手动部署到 Azure App Service（可选）
 
 如果使用 Azure 门户中的“Web 应用”，可选择 Linux 和 Node.js。Node.js 环境自带的 PM2 负责提供静态文件。

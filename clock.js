@@ -212,6 +212,7 @@ async function refreshWeather() {
     }
     latestWeather = current;
     renderWeather(current);
+    renderRain();
     try { localStorage.setItem(cacheKey, JSON.stringify(current)); } catch {}
   } catch {
     if (latestWeather) renderWeather(latestWeather, true);
@@ -257,6 +258,12 @@ function renderRain(now = new Date()) {
   const cell = byId('next-rain');
   const probability = byId('next-rain-probability');
   probability.hidden = true;
+  const effect = skyEffect(latestWeather?.weather_code, latestWeather?.is_day);
+  const observationAge = now.getTime() / 1000 - latestWeather?.time;
+  const observedRain = observationAge >= -900 && observationAge < 1800
+    ? effect === 'rain' || effect === 'storm'
+    : null;
+  byId('rain-label').textContent = translateClock(observedRain ? '预计天晴' : '预计下雨');
   if (!rainForecast || forecastUnavailable) {
     cell.textContent = forecastUnavailable ? translateClock('暂时无法获取') : translateClock('正在读取');
     return;
@@ -265,14 +272,19 @@ function renderRain(now = new Date()) {
   const { hour, minute } = parts(hours, now);
   const today = `${year}-${month}-${day}`;
   const localTime = `${today}T${hour}:${minute}`;
-  const next = rainForecast.find(slot => slot.start >= localTime && slot.amount >= 0.1);
+  const activeStart = localTime.slice(0, -2) + String(Math.floor(Number(minute) / 15) * 15).padStart(2, '0');
+  const active = rainForecast.find(slot => slot.start === activeStart);
+  const raining = observedRain ?? active?.amount >= 0.1;
+  byId('rain-label').textContent = translateClock(raining ? '预计天晴' : '预计下雨');
+  const next = rainForecast.find(slot => slot.start > localTime &&
+    (raining ? slot.amount < 0.1 : slot.amount >= 0.1));
   if (!next) {
-    cell.textContent = translateClock('未来七天暂无雨');
+    cell.textContent = translateClock(raining ? '未来七天未见停雨' : '未来七天暂无雨');
     return;
   }
   const date = rainDayLabel(today, next.start.slice(0, 10));
   cell.textContent = `${date ? date + ' ' : ''}${next.start.slice(11)}`;
-  if (Number.isFinite(next.probability)) {
+  if (!raining && Number.isFinite(next.probability)) {
     probability.textContent = `☂︎ ${next.probability}%`;
     probability.hidden = false;
   }
@@ -588,3 +600,45 @@ document.addEventListener('visibilitychange', () => {
     refreshForecast();
   }
 });
+
+// Compare the deployed manifest with the version embedded in this page.
+const deployedVersion = document.querySelector('meta[name="clock-version"]').content;
+byId('clock-version').textContent = deployedVersion;
+let versionCheckDay;
+let checkingVersion = false;
+
+async function checkClockUpdate(now = new Date()) {
+  if (!deployedVersion || checkingVersion) return;
+  const {year, month, day} = parts(dateParts, now);
+  const date = year + month + day;
+  const {hour, minute} = parts(hours, now);
+  if (date === versionCheckDay || (hour === '00' && Number(minute) < 15)) return;
+  checkingVersion = true;
+  try {
+    const response = await fetch('version.json', {cache: 'no-store', signal: AbortSignal.timeout(10000)});
+    if (!response.ok) return;
+    const {version} = await response.json();
+    if (typeof version !== 'string' || !/^v[0-9]+\.[0-9]+\.[0-9]+ b[0-9]+$/.test(version)) return;
+    versionCheckDay = date;
+    if (version !== deployedVersion && !byId('places').open) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('version', version);
+      if (url.href !== window.location.href) window.location.replace(url);
+      else window.location.reload();
+    } else if (version !== deployedVersion) {
+      versionCheckDay = undefined;
+    }
+  } catch {
+    // Retry on the next scheduled check after a network failure.
+  } finally {
+    checkingVersion = false;
+  }
+}
+
+if (deployedVersion) {
+  setInterval(checkClockUpdate, 15000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) checkClockUpdate();
+  });
+  window.addEventListener('online', () => checkClockUpdate());
+}

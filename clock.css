@@ -115,9 +115,14 @@ header .label { color: var(--mint); }
 #time, #seconds, .value { font-variant-numeric: tabular-nums; }
 #time { font-size: clamp(48px, min(22vw, 32vh), 325px); font-size: clamp(48px, min(22vw, 32dvh), 325px); line-height: .95; font-weight: 600; white-space: nowrap; }
 #seconds { color: var(--mint); font-size: clamp(23px, min(5vw, 7vh), 60px); }
-#date { font-size: clamp(19px, min(3.3vw, 4.6vh), 38px); margin: .45em 0 .2em; font-weight: 600; }
-#lunar, #holiday { font-size: clamp(16px, 2.2vw, 23px); margin: .35em 0 0; }
+.calendar-line {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center;
+  column-gap: .65em; row-gap: .15em; margin: .45em 0 .2em;
+  font-size: clamp(20px, min(3.9vw, 5.3vh), 45px); font-weight: 600;
+}
+.calendar-line p { margin: 0; }
 #lunar { color: var(--muted); }
+#holiday { font-size: clamp(16px, 2.2vw, 23px); margin: .35em 0 0; }
 #holiday { color: var(--mint); }
 .weather { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 1px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--line); }
 .weather > div { padding: clamp(8px, 2vh, 26px) clamp(10px, 2.3vw, 30px); background: #14232b; }
@@ -291,3 +296,5 @@ button.location {
   color: var(--mint); border-color: var(--line); background: #203940;
 }
 header .location { min-width: 0; }
+
+.footer-source { display: flex; flex-wrap: wrap; gap: .25em .65em; }

@@ -6,14 +6,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0c151c">
+  <meta name="clock-version" content="">
   <title>日历钟</title>
-  <link rel="stylesheet" href="clock.css?v=37">
+  <link rel="stylesheet" href="clock.css?v=38">
   <script defer src="config.js?v=3"></script>
   <script defer src="holidays.js?v=3"></script>
   <script defer src="vendor/lunar-javascript/lunar.js?v=1.7.8"></script>
-  <script defer src="language.js?v=1"></script>
+  <script defer src="language.js?v=2"></script>
   <script defer src="location.js?v=2"></script>
-  <script defer src="clock.js?v=42"></script>
+  <script defer src="clock.js?v=43"></script>
 </head>
 <body>
   <main>
@@ -36,8 +37,7 @@
         <time id="time">--:--</time>
         <span id="seconds" aria-hidden="true">--</span>
       </div>
-      <p id="date"></p>
-      <p id="lunar"></p>
+      <div class="calendar-line"><p id="date"></p><p id="lunar"></p></div>
       <p id="holiday" hidden></p>
     </section>
     <section class="weather current-weather" aria-label="当前天气">
@@ -47,7 +47,7 @@
           <div><div class="label"><span data-clock-text>当前天气</span></div><div id="condition"><span data-clock-text>正在读取</span></div></div>
         </div>
         <div class="rain">
-          <div class="label"><span data-clock-text>预计下雨</span></div>
+          <div class="label"><span id="rain-label" data-clock-text>预计下雨</span></div>
           <div class="rain-value">
             <div id="next-rain"><span data-clock-text>正在读取</span></div>
             <div id="next-rain-probability" hidden></div>
@@ -75,7 +75,7 @@
       <ul id="week-forecast" aria-label="今天起七天预报"></ul>
     </section>
     <footer>
-      <a href="https://open-meteo.com/">Open-Meteo</a>
+      <div class="footer-source"><a href="https://open-meteo.com/">Open-Meteo</a><span id="clock-version"></span></div>
       <span id="weather-status" role="status"></span>
     </footer>
   </main>

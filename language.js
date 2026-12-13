@@ -12,6 +12,8 @@ const clockTranslations = {
   "时间与日期": ["時間與日期", "Time and date"],
   "当前天气": ["當前天氣", "Current weather"],
   "正在读取": ["正在讀取", "Loading…"],
+  "预计天晴": ["預計天晴", "Rain expected to stop"],
+  "未来七天未见停雨": ["未來七天未見停雨", "No break in rain forecast"],
   "预计下雨": ["預计下雨", "Rain forecast"],
   "气温": ["氣温", "Temperature"],
   "今日预报气温": ["今日預報氣温", "Today's temperature range"],
