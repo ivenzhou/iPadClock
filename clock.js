@@ -143,12 +143,12 @@ function describeWeather(code, isDay) {
 }
 
 function renderWeatherIcon(container, icon) {
-  const path = `weather-icons/${icon}.svg`;
+  const path = `weather-icons/${icon}.svg?v=2`;
   if (container.querySelector('img')?.getAttribute('src') === path) return;
   const picture = document.createElement('picture');
   const animated = document.createElement('source');
   animated.media = '(prefers-reduced-motion: no-preference)';
-  animated.srcset = `weather-icons/animated/${icon}.svg`;
+  animated.srcset = `weather-icons/animated/${icon}.svg?v=2`;
   const image = document.createElement('img');
   image.src = path;
   image.alt = '';
@@ -323,7 +323,7 @@ function renderWeekForecast() {
     symbol.className = 'week-icon';
     symbol.title = description;
     const image = document.createElement('img');
-    image.src = `weather-icons/${icon}.svg`;
+    image.src = `weather-icons/${icon}.svg?v=2`;
     image.alt = description;
     symbol.append(image);
     weather.append(symbol);
