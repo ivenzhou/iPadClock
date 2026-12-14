@@ -2,7 +2,7 @@
 
 [繁體中文](README.md) · [简体中文](README.zh-CN.md) · **English**
 
-[Open Calendar Clock](https://clock-dbbmdvgacbcxdbh5.eastasia-01.azurewebsites.net/)
+**Current test URL:** [https://clock-dbbmdvgacbcxdbh5.eastasia-01.azurewebsites.net](https://clock-dbbmdvgacbcxdbh5.eastasia-01.azurewebsites.net)
 
 Calendar Clock is a browser-based clock for iPad, tablets, and computers. It shows the local time for the selected location, Gregorian and Chinese lunar dates, mainland Chinese holidays and make-up workdays, the moon phase, the sun's path, current weather, and a seven-day forecast.
 

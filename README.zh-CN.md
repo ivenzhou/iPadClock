@@ -2,7 +2,7 @@
 
 [繁體中文](README.md) · **简体中文** · [English](README.en.md)
 
-[打开日历钟](https://clock-dbbmdvgacbcxdbh5.eastasia-01.azurewebsites.net/)
+**当前可测试网址：** [https://clock-dbbmdvgacbcxdbh5.eastasia-01.azurewebsites.net](https://clock-dbbmdvgacbcxdbh5.eastasia-01.azurewebsites.net)
 
 适合在 iPad、平板或电脑浏览器中全屏显示的日历钟。按所选位置显示当地时间、公历与农历日期、节假日和调休信息、月相、太阳轨迹、当前天气、降雨提示及七天天气预报。
 

@@ -2,7 +2,7 @@
 
 **繁體中文** · [简体中文](README.zh-CN.md) · [English](README.en.md)
 
-[開啟日曆鐘](https://clock-dbbmdvgacbcxdbh5.eastasia-01.azurewebsites.net/)
+**目前可測試網址：** [https://clock-dbbmdvgacbcxdbh5.eastasia-01.azurewebsites.net](https://clock-dbbmdvgacbcxdbh5.eastasia-01.azurewebsites.net)
 
 適合在 iPad、平板或電腦瀏覽器中全螢幕顯示的日曆鐘。按所選位置顯示當地時間、公曆與農曆日期、節假日和調休資訊、月相、太陽軌跡、目前天氣、降雨提示及七天天氣預報。
 
