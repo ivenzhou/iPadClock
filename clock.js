@@ -609,14 +609,79 @@ const outfits = {
   downThermal: ['down-jacket', 'thermal-top', 'thermal-leggings', 'trousers'],
 };
 
-function createGarment(file) {
+// IndexedDB also works on the iPad's HTTP LAN preview. Keep one version per garment.
+let garmentDatabase;
+function openGarmentDatabase() {
+  if (!garmentDatabase) {
+    garmentDatabase = new Promise((resolve, reject) => {
+      const request = indexedDB.open('clock-garments', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('images');
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        db.onversionchange = () => db.close();
+        db.onclose = () => { garmentDatabase = undefined; };
+        resolve(db);
+      };
+    });
+  }
+  return garmentDatabase;
+}
+
+async function decodeGarment(image, blob) {
+  const source = URL.createObjectURL(blob);
+  image.src = source;
+  try {
+    await image.decode();
+  } catch (error) {
+    URL.revokeObjectURL(source);
+    throw error;
+  }
+}
+
+async function loadGarment(image, file) {
+  const url = `images/${file}.png?v=2`;
+  let db;
+  try {
+    db = await openGarmentDatabase();
+    const cached = await new Promise((resolve, reject) => {
+      const request = db.transaction('images').objectStore('images').get(file);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    if (cached?.url === url) {
+      await decodeGarment(image, cached.blob);
+      return;
+    }
+  } catch {
+    // Private browsing, an evicted database or a damaged image can require a fresh copy.
+  }
+
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Garment HTTP ${response.status}`);
+  const blob = await response.blob();
+  await decodeGarment(image, blob);
+  try {
+    db?.transaction('images', 'readwrite').objectStore('images').put({ url, blob }, file);
+  } catch {
+    // Keep the decoded image in memory when persistent storage is unavailable.
+  }
+}
+
+const garmentFigures = new Map();
+function getGarment(file) {
+  if (garmentFigures.has(file)) return garmentFigures.get(file);
   const figure = document.createElement('figure');
   const image = document.createElement('img');
-  image.src = `images/${file}.png?v=2`;
   image.alt = '';
   const caption = document.createElement('figcaption');
   caption.textContent = translateClock(garmentNames[file]);
   figure.append(image, caption);
+  garmentFigures.set(file, figure);
+  loadGarment(image, file).catch(() => {
+    garmentFigures.delete(file);
+    image.hidden = true;
+  });
   return figure;
 }
 
@@ -678,7 +743,10 @@ function renderOutfit() {
   weather.prepend(symbol);
   const [, row] = outfitTable.find(([minimum]) => Math.round(low) >= minimum);
   const column = [29, 26, 21, 16, -Infinity].findIndex(minimum => Math.round(high) >= minimum);
-  items.replaceChildren(...outfits[row[column]].map(createGarment));
+  const figures = outfits[row[column]].map(getGarment);
+  if (items.childElementCount !== figures.length || figures.some((figure, i) => items.children[i] !== figure)) {
+    items.replaceChildren(...figures);
+  }
   items.hidden = false;
   advice.textContent = '';
   if (rainProbability >= 50) advice.textContent = translateClock('外出可带伞或穿防水外套。');
