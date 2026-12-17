@@ -74,13 +74,14 @@ function renderClock(now = new Date()) {
   const { hour, minute, second } = parts(hours, now);
   byId('time').textContent = hour + ':' + minute;
   byId('seconds').textContent = second;
+  const { year, month, day } = parts(dateParts, now);
+  const celebrating = renderNewYear(now, year, month, day, hour, minute, second);
   const elapsed = now - previousClockTick;
-  if (minute === '00' && elapsed > 0 && elapsed <= 5000 && parts(hours, previousClockTick).minute === '59') {
+  if (!celebrating && minute === '00' && elapsed > 0 && elapsed <= 5000 && parts(hours, previousClockTick).minute === '59') {
     animateFullHour();
   }
   previousClockTick = now;
 
-  const { year, month, day } = parts(dateParts, now);
   updateClockMode(`${year}-${month}-${day}T${hour}:${minute}`);
   const key = year + month + day;
   if (key === shownDay) return;

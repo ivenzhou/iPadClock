@@ -370,3 +370,17 @@ button.location {
 header .location { min-width: 0; }
 
 .footer-source { display: flex; flex-wrap: wrap; gap: .25em .65em; }
+
+#new-year, #fireworks {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  z-index: 110; pointer-events: none;
+}
+#new-year:not([hidden]) {
+  display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(ellipse at center, #163f51, #071325 65%, #030916);
+  color: #fff2c4; font-size: min(56vw, 65vh); line-height: 1;
+  font-weight: 700; font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 .12em #ffc34d66, 0 0 .4em #ffd37b33;
+}
+#new-year.year { font-size: min(23vw, 48vh); white-space: nowrap; }
+#fireworks { mix-blend-mode: screen; }
