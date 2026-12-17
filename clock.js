@@ -859,14 +859,37 @@ byId('outfit-button').addEventListener('click', () => {
   outfitDialog.showModal();
   resetOutfitTimer();
 });
-byId('outfit-prev').addEventListener('click', () => {
-  outfitDay--;
+const outfitPage = byId('outfit-viewport').firstElementChild;
+function clearOutfitTransition() {
+  outfitPage.nextElementSibling?.remove();
+  for (const animation of outfitPage.getAnimations()) animation.cancel();
+}
+
+function turnOutfitPage(direction) {
+  clearOutfitTransition();
+  const animate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const outgoing = animate ? outfitPage.cloneNode(true) : null;
+  outfitDay += direction;
   renderOutfit();
-});
-byId('outfit-next').addEventListener('click', () => {
-  outfitDay++;
-  renderOutfit();
-});
+  if (!outgoing) return;
+
+  outgoing.setAttribute('aria-hidden', 'true');
+  outgoing.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
+  outfitPage.after(outgoing);
+  const options = { duration: 360, easing: 'cubic-bezier(.22,.7,.28,1)', fill: 'forwards' };
+  const center = { transform: 'translateX(0)', opacity: 1 };
+  const exit = outgoing.animate([
+    center, { transform: `translateX(${-direction * 100}%)`, opacity: .2 },
+  ], options);
+  exit.onfinish = () => outgoing.remove();
+  outfitPage.animate([
+    { transform: `translateX(${direction * 100}%)`, opacity: .4 }, center,
+  ], { ...options, fill: 'none' });
+}
+
+byId('outfit-prev').addEventListener('click', () => turnOutfitPage(-1));
+byId('outfit-next').addEventListener('click', () => turnOutfitPage(1));
+outfitDialog.addEventListener('close', clearOutfitTransition);
 outfitDialog.addEventListener('click', resetOutfitTimer);
 outfitDialog.addEventListener('close', () => clearTimeout(outfitCloseTimer));
 byId('location').textContent = clockConfig.mode ? place : translateClock(place);

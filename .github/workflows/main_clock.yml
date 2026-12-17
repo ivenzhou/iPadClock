@@ -23,11 +23,11 @@ jobs:
 
       - name: Check scripts and package static site
         run: |
-          for file in config.js holidays.js clock.js new-year.js language.js location.js vendor/lunar-javascript/lunar.js; do
+          for file in config.js holidays.js clock.js gestures.js new-year.js language.js location.js vendor/lunar-javascript/lunar.js; do
             node --check "$file"
           done
           python3 scripts/stamp-version.py
-          zip -qr -MM site.zip index.html version.json clock.css clock.js new-year.js language.js location.js config.js holidays.js vendor weather-icons images
+          zip -qr -MM site.zip index.html version.json clock.css clock.js gestures.js new-year.js language.js location.js config.js holidays.js vendor weather-icons images
 
       - name: Login to Azure
         uses: azure/login@v2

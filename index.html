@@ -8,14 +8,15 @@
   <meta name="theme-color" content="#0c151c">
   <meta name="clock-version" content="">
   <title>日历钟</title>
-  <link rel="stylesheet" href="clock.css?v=60">
+  <link rel="stylesheet" href="clock.css?v=64">
   <script defer src="config.js?v=3"></script>
   <script defer src="holidays.js?v=7"></script>
   <script defer src="vendor/lunar-javascript/lunar.js?v=1.7.8"></script>
-  <script defer src="language.js?v=11"></script>
+  <script defer src="language.js?v=18"></script>
   <script defer src="location.js?v=2"></script>
   <script defer src="new-year.js?v=3"></script>
-  <script defer src="clock.js?v=66"></script>
+  <script defer src="clock.js?v=67"></script>
+  <script defer src="gestures.js?v=10"></script>
 </head>
 <body>
   <main>
@@ -28,6 +29,14 @@
           <button type="button" data-clock-language="en" aria-label="English">En</button>
         </div>
       </div>
+      <span id="gesture-status" role="status"></span>
+      <label id="skeleton-option" hidden>
+        <input type="checkbox" id="show-skeleton">
+        <span data-clock-text>显示手部骨架</span>
+      </label>
+      <button id="gestures" type="button" aria-pressed="false" aria-describedby="gesture-status">
+        <span aria-hidden="true">🖐️</span> <span data-clock-text>手势</span>
+      </button>
       <button id="location" class="location" aria-haspopup="dialog" title="设置位置"></button>
     </header>
     <section class="clock" aria-label="时间与日期">
@@ -98,8 +107,12 @@
     </div>
     <button id="outfit-prev" type="button" aria-label="前一天">‹</button>
     <button id="outfit-next" type="button" aria-label="后一天">›</button>
-    <div id="outfit-items" hidden></div>
-    <p id="outfit-advice"></p>
+    <div id="outfit-viewport">
+      <div class="outfit-page">
+        <div id="outfit-items" class="outfit-items" hidden></div>
+        <p id="outfit-advice" class="outfit-advice"></p>
+      </div>
+    </div>
   </dialog>
   <dialog id="places" aria-labelledby="place-title">
     <div class="place-row"><h2 id="place-title"><span data-clock-text>设置位置</span></h2><button id="dismiss" aria-label="关闭">×</button></div>
@@ -123,5 +136,9 @@
     <div id="place-status" role="status"></div>
     <small><span data-clock-text>手动位置保存在本浏览器。IP 定位由 IPWhois 或 IPinfo 提供，仅精确到城市附近。坐标用于向 Open-Meteo 查询时区和天气。</span></small>
   </dialog>
+  <aside id="hand-preview" hidden>
+    <canvas width="480" height="360" aria-hidden="true"></canvas>
+    <span id="hand-result"></span>
+  </aside>
 </body>
 </html>
