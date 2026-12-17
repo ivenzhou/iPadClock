@@ -8,13 +8,13 @@
   <meta name="theme-color" content="#0c151c">
   <meta name="clock-version" content="">
   <title>日历钟</title>
-  <link rel="stylesheet" href="clock.css?v=40">
+  <link rel="stylesheet" href="clock.css?v=52">
   <script defer src="config.js?v=3"></script>
   <script defer src="holidays.js?v=3"></script>
   <script defer src="vendor/lunar-javascript/lunar.js?v=1.7.8"></script>
-  <script defer src="language.js?v=3"></script>
+  <script defer src="language.js?v=7"></script>
   <script defer src="location.js?v=2"></script>
-  <script defer src="clock.js?v=46"></script>
+  <script defer src="clock.js?v=57"></script>
 </head>
 <body>
   <main>
@@ -71,7 +71,12 @@
       </div>
       <div class="metric"><div class="label"><span data-clock-text>最低／最高气温</span></div><div id="forecast-temperature" class="value">—</div></div>
       <div class="metric"><div class="label"><span data-clock-text>平均相对湿度</span></div><div class="value"><span id="forecast-humidity">—</span><span id="forecast-humidity-advice"></span></div></div>
-      <div class="metric"><div class="label"><span data-clock-text>明天最高紫外线</span></div><div id="forecast-uv-index" class="value">—</div></div>
+      <div class="metric forecast-uv">
+        <div><div class="label"><span data-clock-text>明天最高紫外线</span></div><div id="forecast-uv-index" class="value">—</div></div>
+        <button id="outfit-button" type="button" aria-label="明日穿衣" aria-haspopup="dialog" aria-controls="outfit">
+          <img src="images/btn-dress.png" alt="">
+        </button>
+      </div>
       <ul id="week-forecast" aria-label="今天起七天预报"></ul>
     </section>
     <footer>
@@ -83,6 +88,17 @@
     <div class="sun-animation-sky"><div class="sun-animation-disc"></div></div>
     <div class="sun-animation-water"></div>
   </div>
+  <dialog id="outfit" aria-labelledby="outfit-title">
+    <div class="place-row">
+      <h2 id="outfit-title" aria-live="polite"></h2>
+      <p id="outfit-weather"></p>
+      <form method="dialog"><button type="submit" aria-label="关闭">×</button></form>
+    </div>
+    <button id="outfit-prev" type="button" aria-label="前一天">‹</button>
+    <button id="outfit-next" type="button" aria-label="后一天">›</button>
+    <div id="outfit-items" hidden></div>
+    <p id="outfit-advice"></p>
+  </dialog>
   <dialog id="places" aria-labelledby="place-title">
     <div class="place-row"><h2 id="place-title"><span data-clock-text>设置位置</span></h2><button id="dismiss" aria-label="关闭">×</button></div>
     <p id="current-place"></p>

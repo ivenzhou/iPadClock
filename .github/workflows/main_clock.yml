@@ -27,7 +27,7 @@ jobs:
             node --check "$file"
           done
           python3 scripts/stamp-version.py
-          zip -qr -MM site.zip index.html version.json clock.css clock.js language.js location.js config.js holidays.js vendor weather-icons
+          zip -qr -MM site.zip index.html version.json clock.css clock.js language.js location.js config.js holidays.js vendor weather-icons images
 
       - name: Login to Azure
         uses: azure/login@v2

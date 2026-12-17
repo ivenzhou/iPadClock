@@ -319,14 +319,7 @@ function renderWeekForecast() {
     const weather = document.createElement('div');
     weather.className = 'week-weather';
     weather.append(offset === 0 ? translateClock('今天') : shortWeekday.format(date));
-    const symbol = document.createElement('span');
-    symbol.className = 'week-icon';
-    symbol.title = description;
-    const image = document.createElement('img');
-    image.src = `weather-icons/${icon}.svg?v=2`;
-    image.alt = description;
-    symbol.append(image);
-    weather.append(symbol);
+    weather.append(createForecastIcon(icon, description));
     if (forecast?.rainProbability > 0) {
       const rain = document.createElement('span');
       rain.className = 'week-rain';
@@ -484,6 +477,107 @@ function formatHumidityAdvice(humidity) {
   return '';
 }
 
+const garmentNames = {
+  'short-sleeve': '短袖',
+  'long-sleeve': '长袖',
+  jacket: '外套',
+  'down-jacket': '羽绒服',
+  'thermal-top': '保暖内衣',
+  'thermal-leggings': '秋裤',
+  trousers: '长裤',
+};
+
+const outfits = {
+  short: ['short-sleeve', 'trousers'],
+  long: ['long-sleeve', 'trousers'],
+  jacketShort: ['jacket', 'short-sleeve', 'trousers'],
+  jacketLong: ['jacket', 'long-sleeve', 'trousers'],
+  jacketThermal: ['jacket', 'thermal-top', 'thermal-leggings', 'trousers'],
+  downLong: ['down-jacket', 'long-sleeve', 'thermal-leggings', 'trousers'],
+  downThermal: ['down-jacket', 'thermal-top', 'thermal-leggings', 'trousers'],
+};
+
+function createGarment(file) {
+  const figure = document.createElement('figure');
+  const image = document.createElement('img');
+  image.src = `images/${file}.png?v=2`;
+  image.alt = '';
+  const caption = document.createElement('figcaption');
+  caption.textContent = translateClock(garmentNames[file]);
+  figure.append(image, caption);
+  return figure;
+}
+
+// Each row starts at its minimum low. Columns use descending daily highs.
+const outfitTable = [
+  //       ≥29           26–28          21–25            16–20            ≤15
+  [26, ['short',      'short',       null,            null,            null]],
+  [22, ['short',      'long',        'long',          null,            null]],
+  [16, ['long',       'jacketShort', 'jacketLong',    'jacketThermal', null]],
+  [11, ['jacketShort','jacketLong',  'jacketThermal', 'jacketThermal', 'downThermal']],
+  [-Infinity, ['jacketLong', 'downLong', 'downLong', 'downThermal', 'downThermal']],
+];
+
+function createForecastIcon(icon, description) {
+  const symbol = document.createElement('span');
+  symbol.className = 'week-icon';
+  symbol.title = description;
+  const image = document.createElement('img');
+  image.src = `weather-icons/${icon}.svg?v=2`;
+  image.alt = description;
+  symbol.append(image);
+  return symbol;
+}
+
+let outfitDay = 1;
+function renderOutfit() {
+  const date = localCalendarDate(outfitDay);
+  const key = date.toISOString().slice(0, 10);
+  const forecast = forecastDays?.[key];
+  const dayName = shortWeekday.format(date);
+  const tomorrow = clockLocale === 'en' ? `Tomorrow (${dayName})` : `明天（${dayName}）`;
+  const monthDay = `${date.getUTCMonth() + 1}/${date.getUTCDate()}`;
+  byId('outfit-title').textContent = `${monthDay} ${outfitDay === 1 ? tomorrow : dayName}`;
+  byId('outfit-prev').disabled = outfitDay === 1;
+  byId('outfit-next').disabled = outfitDay === 7;
+  const weather = byId('outfit-weather');
+  const advice = byId('outfit-advice');
+  const items = byId('outfit-items');
+  if (!Number.isFinite(forecast?.low) || !Number.isFinite(forecast?.high) || forecast.low > forecast.high) {
+    items.hidden = true;
+    items.replaceChildren();
+    weather.textContent = '';
+    advice.textContent = translateClock(fetchingForecast ? '正在读取' : '暂无预报');
+    return;
+  }
+  const { low, high, rainProbability } = forecast;
+  weather.textContent = `${Math.round(low)}～${Math.round(high)}°C`;
+  if (Number.isFinite(rainProbability)) {
+    weather.textContent += ` · ${translateClock('降雨')} ${rainProbability}%`;
+  }
+  if (forecastStale) weather.textContent += translateClock('（上次预报）');
+  const [, icon, description] = describeWeather(forecast.code, true);
+  const symbol = document.createElement('span');
+  symbol.className = 'week-icon';
+  symbol.title = description;
+  symbol.setAttribute('role', 'img');
+  symbol.setAttribute('aria-label', description);
+  renderWeatherIcon(symbol, icon);
+  weather.prepend(symbol);
+  const [, row] = outfitTable.find(([minimum]) => Math.round(low) >= minimum);
+  const column = [29, 26, 21, 16, -Infinity].findIndex(minimum => Math.round(high) >= minimum);
+  items.replaceChildren(...outfits[row[column]].map(createGarment));
+  items.hidden = false;
+  advice.textContent = '';
+  if (rainProbability >= 50) advice.textContent = translateClock('外出可带伞或穿防水外套。');
+  const humidityAdvice = formatHumidityAdvice(forecast.humidity);
+  if (humidityAdvice) {
+    const hint = document.createElement('strong');
+    hint.textContent = `${translateClock('平均相对湿度')} ${Math.round(forecast.humidity)}%${humidityAdvice}`;
+    advice.append(hint);
+  }
+}
+
 function renderForecast() {
   const date = localCalendarDate(1).toISOString().slice(0, 10);
   const today = forecastDays?.[localCalendarDate(0).toISOString().slice(0, 10)];
@@ -493,6 +587,7 @@ function renderForecast() {
   byId('humidity-advice').textContent = formatHumidityAdvice(today?.humidity);
   byId('uv-index').textContent = formatUvIndex(currentUvIndex);
   const forecast = forecastDays?.[date];
+  if (outfitDialog.open) renderOutfit();
   const humidity = forecast?.humidity;
   byId('forecast-humidity').textContent = Number.isFinite(humidity) ? `${Math.round(humidity)}%` : '—';
   byId('forecast-humidity-advice').textContent = formatHumidityAdvice(humidity);
@@ -572,6 +667,28 @@ async function refreshForecast() {
   }
 }
 
+const outfitDialog = byId('outfit');
+let outfitCloseTimer;
+function resetOutfitTimer() {
+  clearTimeout(outfitCloseTimer);
+  outfitCloseTimer = setTimeout(() => outfitDialog.close(), 20000);
+}
+byId('outfit-button').addEventListener('click', () => {
+  outfitDay = 1;
+  renderOutfit();
+  outfitDialog.showModal();
+  resetOutfitTimer();
+});
+byId('outfit-prev').addEventListener('click', () => {
+  outfitDay--;
+  renderOutfit();
+});
+byId('outfit-next').addEventListener('click', () => {
+  outfitDay++;
+  renderOutfit();
+});
+outfitDialog.addEventListener('click', resetOutfitTimer);
+outfitDialog.addEventListener('close', () => clearTimeout(outfitCloseTimer));
 byId('location').textContent = clockConfig.mode ? place : translateClock(place);
 renderClock();
 renderForecast();
