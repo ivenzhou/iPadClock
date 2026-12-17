@@ -20,6 +20,38 @@ const moonPhases = [
 const festivals = { '正月:1': '春节', '正月:15': '元宵节', '五月:5': '端午节', '七月:7': '七夕', '八月:15': '中秋节', '九月:9': '重阳节' };
 const parts = (format, date) => Object.fromEntries(format.formatToParts(date).map(({ type, value }) => [type, value]));
 const previewParams = new URLSearchParams(window.location.search);
+const festivalPreview = previewParams.get('testFestival');
+
+function showFestivalSprite(key) {
+  const sprite = byId('festival-sprite');
+  sprite.hidden = !key;
+  if (key) sprite.src = `images/festivals/${key}.gif`;
+  else sprite.removeAttribute('src');
+}
+
+let festivalTimer;
+function updateFestivalSprite(year, month, day, lunar) {
+  clearInterval(festivalTimer);
+  if (festivalSprites.includes(festivalPreview)) {
+    showFestivalSprite(festivalPreview);
+    return;
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(festivalPreview)) {
+    const date = new Date(festivalPreview);
+    if (Number.isFinite(date.getTime()) && date.toISOString().startsWith(festivalPreview)) {
+      [year, month, day] = festivalPreview.split('-').map(Number);
+      lunar = window.Solar?.fromYmd(year, month, day).getLunar();
+    }
+  }
+  const sprites = festivalPreview === 'all' ? festivalSprites : festivalSpritesFor(year, month, day, lunar);
+  showFestivalSprite(sprites[0]);
+  if (sprites.length < 2) return;
+  let index = 0;
+  festivalTimer = setInterval(() => {
+    index = (index + 1) % sprites.length;
+    showFestivalSprite(sprites[index]);
+  }, 6000);
+}
 const previewNight = previewParams.get('testNight') === '1';
 const moonPreviewDay = Number(previewParams.get('testMoon'));
 const showMoonPreview = Number.isInteger(moonPreviewDay) && moonPreviewDay >= 1 && moonPreviewDay <= 30;
@@ -61,6 +93,7 @@ function renderClock(now = new Date()) {
   const lunar = parts(chinese, now);
   const moon = byId('moon-phase');
   const localLunar = window.Solar?.fromYmd(Number(year), Number(month), Number(day)).getLunar();
+  updateFestivalSprite(Number(year), Number(month), Number(day), localLunar);
   const lunarDay = showMoonPreview ? moonPreviewDay : (Number(lunar.day) || localLunar?.getDay());
   const phase = moonPhases.find(([lastDay]) => lunarDay <= lastDay);
   moon.toggleAttribute('data-preview', showMoonPreview);
