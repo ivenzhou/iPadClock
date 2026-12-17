@@ -9,7 +9,25 @@
   let active;
   let modelPromise;
 
+  function savePreference(key, enabled) {
+    try {
+      localStorage.setItem(key, String(enabled));
+    } catch {
+      // Camera controls still work for this session if storage is blocked.
+    }
+  }
+
+  function restorePreferences() {
+    try {
+      skeleton.checked = localStorage.getItem('clock-hand-skeleton') === 'true';
+      if (!active && localStorage.getItem('clock-gestures') === 'true') start();
+    } catch {
+      // Storage may be unavailable in private browsing.
+    }
+  }
+
   skeleton.addEventListener('change', () => {
+    savePreference('clock-hand-skeleton', skeleton.checked);
     preview.hidden = true;
   });
 
@@ -48,14 +66,83 @@
     }
   }
 
+  // Update the corresponding SHA-256 when replacing a vendored MediaPipe file.
+  const assetHashes = {
+    'gesture_recognizer.task': '97952348cf6a6a4915c2ea1496b4b37ebabc50cbbf80571435643c455f2b0482',
+    'vision_bundle.js': 'de83c48ff329717a27aeb528d5ef5f47f077c628a5302dc483aca5b513e7464b',
+    'wasm/vision_wasm_internal.js': '6f6b86509cf9e163ea1cfec7edc8cf53732699c04781e4c21c557c1ba402310e',
+    'wasm/vision_wasm_internal.wasm': 'cb3ec20026a9aecc2a81a93c25630ceb5389297ddb7a5f0bd61dd09cde606b9b',
+    'wasm/vision_wasm_nosimd_internal.js': '9f8fc960e363f0fb2f42f7937b97ae9cf9a5630490f71031fa90caa9bb121938',
+    'wasm/vision_wasm_nosimd_internal.wasm': '924274fcd5ac8985f6570a8573e7971b7bd2d580ba1b8f3beb0ba8f95db6347c',
+  };
+
+  async function verifiedBytes(response, expected) {
+    if (!response?.ok) return null;
+    const bytes = await response.arrayBuffer();
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+    return hash === expected ? bytes : null;
+  }
+
+  async function loadAsset(cache, path) {
+    const expected = assetHashes[path];
+    if (!expected) throw new Error(`Unknown MediaPipe asset: ${path}`);
+    const url = `vendor/mediapipe/${path}`;
+    if (cache) {
+      try {
+        const cached = await verifiedBytes(await cache.match(url), expected);
+        if (cached) return cached;
+      } catch {
+        // A failed cache read should not prevent camera use.
+      }
+    }
+    const response = await fetch(`${url}?v=${expected}`, { mode: 'same-origin', cache: 'no-store' });
+    const bytes = await verifiedBytes(response, expected);
+    if (!bytes) throw new Error(`Invalid MediaPipe asset: ${path}`);
+    if (cache) {
+      try {
+        await cache.put(url, new Response(bytes));
+      } catch {
+        // Continue with the verified download if storage is full.
+      }
+    }
+    return bytes;
+  }
+
   async function loadModel() {
-    const { FilesetResolver, GestureRecognizer } = await import('./vendor/mediapipe/vision_bundle.js');
-    const files = await FilesetResolver.forVisionTasks('vendor/mediapipe/wasm');
-    return GestureRecognizer.createFromOptions(files, {
-      baseOptions: { modelAssetPath: 'vendor/mediapipe/gesture_recognizer.task', delegate: 'CPU' },
-      runningMode: 'VIDEO',
-      numHands: 1,
-    });
+    let cache;
+    try {
+      cache = await caches.open('clock-mediapipe');
+    } catch {
+      // Some private browsing sessions disable Cache Storage.
+    }
+    const urls = [];
+    function objectUrl(bytes, type) {
+      const url = URL.createObjectURL(new Blob([bytes], { type }));
+      urls.push(url);
+      return url;
+    }
+
+    try {
+      const bundle = await loadAsset(cache, 'vision_bundle.js');
+      const { FilesetResolver, GestureRecognizer } = await import(objectUrl(bundle, 'text/javascript'));
+      const files = await FilesetResolver.forVisionTasks('wasm');
+      const [loader, wasm, model] = await Promise.all([
+        loadAsset(cache, files.wasmLoaderPath),
+        loadAsset(cache, files.wasmBinaryPath),
+        loadAsset(cache, 'gesture_recognizer.task'),
+      ]);
+      return await GestureRecognizer.createFromOptions({
+        wasmLoaderPath: objectUrl(loader, 'text/javascript'),
+        wasmBinaryPath: objectUrl(wasm, 'application/wasm'),
+      }, {
+        baseOptions: { modelAssetBuffer: new Uint8Array(model), delegate: 'CPU' },
+        runningMode: 'VIDEO',
+        numHands: 1,
+      });
+    } finally {
+      for (const url of urls) URL.revokeObjectURL(url);
+    }
   }
 
   function stop(message = '') {
@@ -67,7 +154,6 @@
     }
     toggle.setAttribute('aria-pressed', 'false');
     byId('skeleton-option').hidden = true;
-    skeleton.checked = false;
     preview.hidden = true;
     status.classList.toggle('error', Boolean(message));
     status.textContent = message ? translateClock(message) : '';
@@ -183,6 +269,7 @@
       const model = await modelPromise;
       if (active !== session) return;
       session.connections = model.constructor.HAND_CONNECTIONS;
+      savePreference('clock-gestures', true);
       byId('skeleton-option').hidden = false;
       status.textContent = translateClock('张掌打开 · 倾斜翻页 · 握拳关闭');
       watch(session, model);
@@ -192,6 +279,14 @@
     }
   }
 
-  toggle.addEventListener('click', () => active ? stop() : start());
+  toggle.addEventListener('click', () => {
+    if (active) {
+      savePreference('clock-gestures', false);
+      stop();
+    } else {
+      start();
+    }
+  });
   window.addEventListener('pagehide', () => stop());
+  window.addEventListener('pageshow', restorePreferences);
 })();

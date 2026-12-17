@@ -138,7 +138,8 @@ header .label { color: var(--mint); }
 .current-weather > div { padding-inline: clamp(6px, 1vw, 16px); }
 .current-weather > .conditions { gap: 0; padding-inline-start: 0; }
 .current-weather #condition { font-size: clamp(18px, 2.6vw, 32px); overflow-wrap: anywhere; }
-.current-weather .temperature { flex-wrap: wrap; gap: 4px; }
+.current-weather > .metric:not(.temperature) { display: flex; flex-direction: column; justify-content: center; }
+.current-weather .temperature { flex-wrap: wrap; align-content: center; gap: 4px; }
 .current-weather > .metric .value { font-size: clamp(18px, 2.8vw, 31px); }
 #uv-index, #forecast-uv-index { white-space: nowrap; }
 .temperature { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -150,7 +151,8 @@ header .label { color: var(--mint); }
 .forecast { grid-template-columns: 1.35fr repeat(3, minmax(0, 1fr)); border-color: #445075; background: #445075; }
 .forecast > div { padding-block: clamp(7px, 1.5vh, 18px); background: #222a47; }
 .forecast .label { color: #c8d3ff; }
-#forecast-icon { width: clamp(30px, 4vw, 46px); }
+.forecast > .conditions { gap: .5vw; padding-inline: 0 1vw; }
+#forecast-icon { width: clamp(60px, 8vw, 92px); margin-block: clamp(-12px, -1vw, -6px); }
 :is(#icon, #forecast-icon, .week-icon) { display: block; flex: none; }
 :is(#icon, #forecast-icon, .week-icon) img { display: block; width: 100%; aspect-ratio: 1; }
 #forecast-condition, .forecast .value { margin-top: 4px; font-size: clamp(16px, 2.2vw, 24px); font-weight: 600; }
