@@ -477,21 +477,31 @@ function formatUvIndex(value) {
   return `${index} · ${level}`;
 }
 
+function formatHumidityAdvice(humidity) {
+  if (!Number.isFinite(humidity)) return '';
+  if (humidity > 80) return translateClock('（建议抽湿）');
+  if (humidity < 60) return translateClock('（使用润肤露）');
+  return '';
+}
+
 function renderForecast() {
   const date = localCalendarDate(1).toISOString().slice(0, 10);
   const today = forecastDays?.[localCalendarDate(0).toISOString().slice(0, 10)];
   renderWeekForecast();
   byId('today-high').textContent = Number.isFinite(today?.high) ? `${Math.round(today.high)}°C` : '—';
   byId('today-low').textContent = Number.isFinite(today?.low) ? `${Math.round(today.low)}°C` : '—';
+  byId('humidity-advice').textContent = formatHumidityAdvice(today?.humidity);
   byId('uv-index').textContent = formatUvIndex(currentUvIndex);
   const forecast = forecastDays?.[date];
+  const humidity = forecast?.humidity;
+  byId('forecast-humidity').textContent = Number.isFinite(humidity) ? `${Math.round(humidity)}%` : '—';
+  byId('forecast-humidity-advice').textContent = formatHumidityAdvice(humidity);
   byId('forecast-uv-index').textContent = formatUvIndex(forecast?.uvIndexMax);
   byId('forecast-date').textContent = date.slice(5).replace('-', '/');
   if (!forecast) {
     renderWeatherIcon(byId('forecast-icon'), 'not-available');
     byId('forecast-condition').textContent = forecastUnavailable ? translateClock('暂时无法获取') : translateClock('正在读取');
     byId('forecast-temperature').textContent = '—';
-    byId('forecast-humidity').textContent = '—';
     return;
   }
   const [, icon, label] = describeWeather(forecast.code, true);
@@ -499,7 +509,6 @@ function renderForecast() {
   const rain = Number.isFinite(forecast.rainProbability) ? ` · ${translateClock('降雨')} ${forecast.rainProbability}%` : '';
   byId('forecast-condition').textContent = label + rain + (forecastStale ? translateClock('（上次预报）') : '');
   byId('forecast-temperature').textContent = `${Math.round(forecast.low)}～${Math.round(forecast.high)}°C`;
-  byId('forecast-humidity').textContent = Number.isFinite(forecast.humidity) ? `${Math.round(forecast.humidity)}%` : '—';
 }
 
 let fetchingForecast = false;

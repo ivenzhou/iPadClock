@@ -24,6 +24,8 @@ const clockTranslations = {
   "明日预报": ["明日預報", "Tomorrow"],
   "最低／最高气温": ["最低／最高氣温", "Low / High"],
   "平均相对湿度": ["平均相对濕度", "Average humidity"],
+  "（建议抽湿）": ["（建議抽濕）", " (Dehumidify)"],
+  "（使用润肤露）": ["（使用潤膚露）", " (Use moisturizer)"],
   "明天最高紫外线": ["明天最高紫外线", "Tomorrow's peak UV"],
   "今天起七天预报": ["今天起七天預報", "Seven-day forecast"],
   "关闭": ["關關", "Close"],

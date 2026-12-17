@@ -148,6 +148,7 @@ header .label { color: var(--mint); }
 :is(#icon, #forecast-icon, .week-icon) img { display: block; width: 100%; aspect-ratio: 1; }
 #forecast-condition, .forecast .value { margin-top: 4px; font-size: clamp(16px, 2.2vw, 24px); font-weight: 600; }
 #forecast-date { margin-inline-start: .3em; letter-spacing: normal; white-space: nowrap; }
+:is(#humidity-advice, #forecast-humidity-advice) { color: #ffdf65; font-size: .75em; }
 #week-forecast { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(max(6.5rem, (100% - 6px) / 7), 1fr)); gap: 1px; margin: 0; padding: 0; list-style: none; }
 #week-forecast li { display: grid; justify-items: center; gap: 4px; padding: 9px 2px; background: #222a47; color: #c8d3ff; font-size: .875rem; }
 .week-icon { width: clamp(26px, 3vw, 36px); }
