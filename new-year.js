@@ -11,11 +11,11 @@ let fireworkFrame;
 
 function renderNewYear(now, year, month, day, hour, minute, second) {
   let elapsed;
-  if (previewMidnight && now - previewMidnight >= celebrationEnd) previewMidnight = null;
+  if (previewMidnight && Date.now() - previewMidnight >= celebrationEnd) previewMidnight = null;
   if (previewMidnight) {
     previewYear ??= Number(year) + 1;
     year = previewYear;
-    elapsed = now - previewMidnight;
+    elapsed = Date.now() - previewMidnight;
   } else if (month === '12' && day === '31' && hour === '23' && minute === '59') {
     elapsed = (Number(second) - 60) * 1000 + now.getMilliseconds();
   } else if (month === '01' && day === '01' && hour === '00') {

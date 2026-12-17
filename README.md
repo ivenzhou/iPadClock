@@ -32,6 +32,8 @@ python3 -m http.server 8000
 | --- | --- |
 | `?testNight=1` | 預覽夜間效果 |
 | `?testNight=1&testMoon=15` | 預覽農曆十五的月相，日期可選 1 至 30 |
+| `?testDate=2027-02-06` | 預覽指定日期，沿用所選地點的目前時間 |
+| `?testDate=2026-12-31&testTime=23:59:48` | 從指定時間開始走時，測試跨年 |
 | `?testSun=sunrise` | 預覽日出動畫 |
 | `?testSun=sunset` | 預覽日落動畫 |
 

@@ -32,6 +32,8 @@ Add one of these query strings to preview an effect. Remove it to restore the no
 | --- | --- |
 | `?testNight=1` | Night mode |
 | `?testNight=1&testMoon=15` | Moon phase for lunar day 15. Valid days run from 1 to 30 |
+| `?testDate=2027-02-06` | Preview a date at the current local time of the selected location |
+| `?testDate=2026-12-31&testTime=23:59:48` | Start at a specific local time to test the New Year countdown |
 | `?testSun=sunrise` | Sunrise animation |
 | `?testSun=sunset` | Sunset animation |
 

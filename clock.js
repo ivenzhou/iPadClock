@@ -17,33 +17,76 @@ const moonPhases = [
   [23, '🌗', translateClock('下弦月')],
   [30, '🌘', translateClock('残月')],
 ];
-const festivals = { '正月:1': '春节', '正月:15': '元宵节', '五月:5': '端午节', '七月:7': '七夕', '八月:15': '中秋节', '九月:9': '重阳节' };
 const parts = (format, date) => Object.fromEntries(format.formatToParts(date).map(({ type, value }) => [type, value]));
 const previewParams = new URLSearchParams(window.location.search);
+// Resolve the requested wall time in the selected location, including its seasonal offset.
+function previewClockOffset() {
+  const date = previewParams.get('testDate');
+  const time = previewParams.get('testTime');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const now = new Date();
+  const { hour, minute, second } = parts(hours, now);
+  const start = time || `${hour}:${minute}:${second}`;
+  if (!/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(start)) return null;
+  const target = Date.parse(`${date}T${start}Z`);
+  if (!Number.isFinite(target) || !new Date(target).toISOString().startsWith(date)) return null;
+  let instant = target;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const local = parts(dateParts, instant);
+    const clock = parts(hours, instant);
+    const observed = Date.UTC(local.year, local.month - 1, local.day, clock.hour, clock.minute, clock.second);
+    if (observed === target) return instant - now.getTime();
+    instant += target - observed;
+  }
+  return null;
+}
+
+const previewOffset = previewClockOffset();
+const datePreview = previewOffset !== null;
+function clockNow() {
+  return new Date(Date.now() + (previewOffset ?? 0));
+}
+
 const festivalPreview = previewParams.get('testFestival');
+const solarPreview = previewParams.get('testSolar');
+
+function dailySprites(festivals, term) {
+  const paths = festivals.map(key => {
+    if (key === 'qingming') return 'solar/qingming';
+    if (key === 'solstice') return 'solar/dongzhi';
+    return `festivals/${key}`;
+  });
+  if (solarTermSprites[term]) paths.unshift(`solar/${solarTermSprites[term]}`);
+  return [...new Set(paths)];
+}
 
 function showFestivalSprite(key) {
   const sprite = byId('festival-sprite');
   sprite.hidden = !key;
-  if (key) sprite.src = `images/festivals/${key}.gif`;
+  if (key) sprite.src = `images/${key}.gif`;
   else sprite.removeAttribute('src');
 }
 
 let festivalTimer;
-function updateFestivalSprite(year, month, day, lunar) {
+function updateFestivalSprite(todaySprites, term) {
   clearInterval(festivalTimer);
-  if (festivalSprites.includes(festivalPreview)) {
-    showFestivalSprite(festivalPreview);
-    return;
-  }
-  if (/^\d{4}-\d{2}-\d{2}$/.test(festivalPreview)) {
+  let sprites = dailySprites(todaySprites, term);
+  if (solarPreview === 'all') {
+    sprites = Object.values(solarTermSprites).map(key => `solar/${key}`);
+  } else if (Object.values(solarTermSprites).includes(solarPreview)) {
+    sprites = [`solar/${solarPreview}`];
+  } else if (festivalPreview === 'all') {
+    sprites = dailySprites(festivalSprites);
+  } else if (festivalSprites.includes(festivalPreview)) {
+    sprites = dailySprites([festivalPreview]);
+  } else if (/^\d{4}-\d{2}-\d{2}$/.test(festivalPreview)) {
     const date = new Date(festivalPreview);
     if (Number.isFinite(date.getTime()) && date.toISOString().startsWith(festivalPreview)) {
-      [year, month, day] = festivalPreview.split('-').map(Number);
-      lunar = window.Solar?.fromYmd(year, month, day).getLunar();
+      const [year, month, day] = festivalPreview.split('-').map(Number);
+      const lunar = window.Solar?.fromYmd(year, month, day).getLunar();
+      sprites = dailySprites(festivalSpritesFor(year, month, day, lunar), lunar?.getJieQi());
     }
   }
-  const sprites = festivalPreview === 'all' ? festivalSprites : festivalSpritesFor(year, month, day, lunar);
   showFestivalSprite(sprites[0]);
   if (sprites.length < 2) return;
   let index = 0;
@@ -60,7 +103,8 @@ let previousClockTick;
 
 function updateClockMode(localMinute) {
   const today = forecastDays?.[localMinute.slice(0, 10)];
-  let mode = currentWeatherMode;
+  const localHour = Number(localMinute.slice(11, 13));
+  let mode = datePreview ? (localHour >= 6 && localHour < 18 ? 'day' : 'night') : currentWeatherMode;
   if (today?.sunrise && today?.sunset) {
     mode = localMinute >= today.sunrise.slice(0, 16) && localMinute < today.sunset.slice(0, 16)
       ? 'day' : 'night';
@@ -70,7 +114,7 @@ function updateClockMode(localMinute) {
   if (mode && root.dataset.clockMode !== mode) root.dataset.clockMode = mode;
 }
 
-function renderClock(now = new Date()) {
+function renderClock(now = clockNow()) {
   const { hour, minute, second } = parts(hours, now);
   byId('time').textContent = hour + ':' + minute;
   byId('seconds').textContent = second;
@@ -94,8 +138,11 @@ function renderClock(now = new Date()) {
   const lunar = parts(chinese, now);
   const moon = byId('moon-phase');
   const localLunar = window.Solar?.fromYmd(Number(year), Number(month), Number(day)).getLunar();
-  updateFestivalSprite(Number(year), Number(month), Number(day), localLunar);
-  const lunarDay = showMoonPreview ? moonPreviewDay : (Number(lunar.day) || localLunar?.getDay());
+  const todaySprites = festivalSpritesFor(Number(year), Number(month), Number(day), localLunar);
+  const solarTerm = localLunar?.getJieQi();
+  updateFestivalSprite(todaySprites, solarTerm);
+  const calendarDay = localLunar?.getDay() ?? Number(lunar.day);
+  const lunarDay = showMoonPreview ? moonPreviewDay : calendarDay;
   const phase = moonPhases.find(([lastDay]) => lunarDay <= lastDay);
   moon.toggleAttribute('data-preview', showMoonPreview);
   moon.hidden = !phase;
@@ -103,23 +150,47 @@ function renderClock(now = new Date()) {
     moon.textContent = phase[1];
     moon.setAttribute('aria-label', phase[2]);
   }
-  const lunarMonth = lunar.month === '一月' ? '正月' : lunar.month;
+  const lunarMonth = localLunar ? localLunar.getMonthInChinese() + '月' : lunar.month.replace(/^一月$/, '正月');
+  const displayMonth = clockLocale === 'zh-Hant' ? lunarMonth.replace('闰', '閏').replace('腊', '臘') : lunarMonth;
+  const englishMonth = localLunar && localLunar.getMonth();
   const lunarDate = clockLocale === 'en'
-    ? `Lunar calendar · ${englishLunar.format(now)}`
-    : `${clockLocale === 'zh-Hant' ? '農曆' : '农历'} ${lunarMonth}${lunarDays[Number(lunar.day) - 1] || lunar.day}`;
-  const solarTerm = localLunar?.getJieQi();
-  byId('lunar').textContent = solarTerm ? `${lunarDate} · ${translateClock(solarTerm)}` : lunarDate;
-
-  const festival = festivals[lunarMonth + ':' + Number(lunar.day)];
+    ? 'Lunar calendar · ' + (englishMonth ? `${englishMonth < 0 ? 'Leap ' : ''}${Math.abs(englishMonth)}/${calendarDay}` : englishLunar.format(now))
+    : `${clockLocale === 'zh-Hant' ? '農曆' : '农历'} ${displayMonth}${lunarDays[calendarDay - 1] || lunar.day}`;
+  const lunarLine = byId('lunar');
+  lunarLine.textContent = lunarDate;
+  if (solarTerm) {
+    const termLabel = document.createElement('span');
+    termLabel.className = 'solar-term';
+    if (solarTerm === '冬至') termLabel.classList.add('festive');
+    termLabel.textContent = translateClock(solarTerm);
+    lunarLine.append(' · ', termLabel);
+  }
   const calendar = mainlandHolidays[year];
   const monthDay = month + day;
   const holidayName = calendar?.breaks.find(([start, end]) => monthDay >= start && monthDay <= end)?.[2];
   const isWorkday = calendar?.workdays.includes(monthDay);
-  const official = holidayName ? clockLocale === 'en' ? translateClock(holidayName) + ' holiday' : translateClock(holidayName) + '假期' : (isWorkday ? translateClock('调休上班') : '');
-  const labels = [festival === holidayName ? '' : translateClock(festival), official].filter(Boolean);
+  const names = new Set(todaySprites.map(key => festivalNames[key]).filter(Boolean));
+  if (holidayName) names.add(holidayName);
+  names.delete(solarTerm);
+  if (solarTerm === '清明') {
+    names.delete('清明节');
+    if (clockLocale !== 'en') lunarLine.append(clockLocale === 'zh-Hant' ? '節' : '节');
+    if (holidayName === '清明节') lunarLine.append(clockLocale === 'en' ? ' holiday' : '假期');
+  }
+  for (const name of names) {
+    const label = document.createElement('span');
+    label.className = 'festival-name';
+    if (!solemnFestivals.has(name)) label.classList.add('festive');
+    label.textContent = translateClock(name);
+    if (name === holidayName) {
+      label.textContent += clockLocale === 'en' ? ' holiday' : '假期';
+    }
+    lunarLine.append(' · ', label);
+  }
+
   const holiday = byId('holiday');
-  holiday.textContent = labels.join(' · ');
-  holiday.hidden = labels.length === 0;
+  holiday.textContent = isWorkday ? translateClock('调休上班') : '';
+  holiday.hidden = !isWorkday;
 }
 
 function animateFullHour() {
@@ -222,13 +293,19 @@ const cacheKey = `clock-weather:${latitude},${longitude}`;
 let latestWeather;
 try {
   latestWeather = JSON.parse(localStorage.getItem(cacheKey));
-  if (latestWeather) renderWeather(latestWeather, true);
+  if (!datePreview && latestWeather) renderWeather(latestWeather, true);
 } catch {
   // Safari 可能限制本地存储，钟面仍可运行。
 }
 let fetching = false;
 
 async function refreshWeather() {
+  if (datePreview) {
+    byId('condition').textContent = translateClock('暂无预报');
+    byId('next-rain').textContent = '—';
+    byId('weather-status').textContent = translateClock('日期预览');
+    return;
+  }
   if (fetching) return;
   fetching = true;
   const controller = new AbortController();
@@ -288,7 +365,8 @@ function parseRainForecast(hourly, intervals) {
   });
 }
 
-function renderRain(now = new Date()) {
+function renderRain(now = clockNow()) {
+  if (datePreview) return;
   const cell = byId('next-rain');
   const probability = byId('next-rain-probability');
   probability.hidden = true;
@@ -337,7 +415,7 @@ function rainDayLabel(today, rainDate) {
 }
 
 function localCalendarDate(offset) {
-  const { year, month, day } = parts(dateParts, new Date());
+  const { year, month, day } = parts(dateParts, clockNow());
   return new Date(Date.UTC(Number(year), Number(month) - 1, Number(day) + offset));
 }
 
@@ -372,7 +450,7 @@ function renderWeekForecast() {
   byId('week-forecast').replaceChildren(...days);
 }
 
-function drawSunPath(now = new Date()) {
+function drawSunPath(now = clockNow()) {
   const canvas = byId('sun-path');
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -390,8 +468,8 @@ function drawSunPath(now = new Date()) {
     const [h, m] = value?.slice(11, 16).split(':').map(Number) || [];
     return h * 60 + m;
   };
-  const sunrise = toMinutes(today?.sunrise);
-  const sunset = toMinutes(today?.sunset);
+  const sunrise = datePreview && !today?.sunrise ? 360 : toMinutes(today?.sunrise);
+  const sunset = datePreview && !today?.sunset ? 1080 : toMinutes(today?.sunset);
   if (!(sunrise >= 0 && sunset > sunrise && sunset <= 1440)) return;
   const time = previewNight ? Math.min(sunset + 30, 1440) : Number(hour) * 60 + Number(minute);
   const daylight = !previewNight && time >= sunrise && time < sunset;
@@ -474,7 +552,7 @@ function playSunAnimation(event) {
   sunAnimation.hidden = false;
 }
 
-function checkSunAnimation(now = new Date()) {
+function checkSunAnimation(now = clockNow()) {
   if (document.hidden || !forecastDays) return;
   const { year, month, day } = parts(dateParts, now);
   const { hour, minute } = parts(hours, now);
@@ -571,7 +649,7 @@ function renderOutfit() {
   const dayName = shortWeekday.format(date);
   const tomorrow = clockLocale === 'en' ? `Tomorrow (${dayName})` : `明天（${dayName}）`;
   const monthDay = `${date.getUTCMonth() + 1}/${date.getUTCDate()}`;
-  byId('outfit-title').textContent = `${monthDay} ${outfitDay === 1 ? tomorrow : dayName}`;
+  byId('outfit-title').textContent = `${monthDay} ${outfitDay === 1 ? tomorrow : dayName} ${translateClock('穿衣建议')}`;
   byId('outfit-prev').disabled = outfitDay === 1;
   byId('outfit-next').disabled = outfitDay === 7;
   const weather = byId('outfit-weather');
@@ -629,7 +707,7 @@ function renderForecast() {
   byId('forecast-date').textContent = date.slice(5).replace('-', '/');
   if (!forecast) {
     renderWeatherIcon(byId('forecast-icon'), 'not-available');
-    byId('forecast-condition').textContent = forecastUnavailable ? translateClock('暂时无法获取') : translateClock('正在读取');
+    byId('forecast-condition').textContent = datePreview ? translateClock('暂无预报') : forecastUnavailable ? translateClock('暂时无法获取') : translateClock('正在读取');
     byId('forecast-temperature').textContent = '—';
     return;
   }
@@ -681,10 +759,10 @@ async function refreshForecast() {
         uvIndexMax: daily.uv_index_max?.[index],
       };
     });
-    if (!days[localCalendarDate(1).toISOString().slice(0, 10)]) throw new Error('Missing tomorrow forecast');
+    if (!datePreview && !days[localCalendarDate(1).toISOString().slice(0, 10)]) throw new Error('Missing tomorrow forecast');
     forecastDays = days;
     rainForecast = rainIntervals?.time?.length ? parseRainForecast(hourly, rainIntervals) : null;
-    currentUvIndex = current?.uv_index;
+    currentUvIndex = datePreview ? undefined : current?.uv_index;
     forecastStale = false;
     forecastUnavailable = false;
     try { localStorage.setItem(forecastCacheKey, JSON.stringify(days)); } catch {}

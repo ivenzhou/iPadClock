@@ -75,3 +75,27 @@ function festivalSpritesFor(year, month, day, lunar) {
   if (fixed) matches.push(fixed);
   return matches;
 }
+
+// The tree on December 23 is a decoration, not a calendar observance.
+const festivalNames = {
+  'new-year': '元旦', spring: '春节', 'good-friday': '耶稣受难节', easter: '复活节',
+  qingming: '清明节', labour: '劳动节', buddha: '佛诞', 'dragon-boat': '端午节',
+  'hong-kong': '香港回归纪念日', 'mid-autumn': '中秋节', 'national-day': '国庆节',
+  'chung-yeung': '重阳节', sleigh: '圣诞节', boxing: '圣诞节后首个周日',
+  laba: '腊八节', 'little-year': '小年', eve: '除夕', lantern: '元宵节',
+  valentine: '情人节', women: '妇女节', arbor: '植树节', fools: '愚人节',
+  youth: '青年节', mother: '母亲节', children: '儿童节', father: '父亲节',
+  army: '建军节', qixi: '七夕', ghost: '中元节', teacher: '教师节',
+  halloween: '万圣节', thanksgiving: '感恩节', solstice: '冬至',
+  'christmas-eve': '平安夜', countdown: '跨年夜',
+};
+const solemnFestivals = new Set(['清明节', '中元节', '耶稣受难节']);
+
+const solarTermSprites = {
+  立春: 'lichun', 雨水: 'yushui', 惊蛰: 'jingzhe', 春分: 'chunfen',
+  清明: 'qingming', 谷雨: 'guyu', 立夏: 'lixia', 小满: 'xiaoman',
+  芒种: 'mangzhong', 夏至: 'xiazhi', 小暑: 'xiaoshu', 大暑: 'dashu',
+  立秋: 'liqiu', 处暑: 'chushu', 白露: 'bailu', 秋分: 'qiufen',
+  寒露: 'hanlu', 霜降: 'shuangjiang', 立冬: 'lidong', 小雪: 'xiaoxue',
+  大雪: 'daxue', 冬至: 'dongzhi', 小寒: 'xiaohan', 大寒: 'dahan',
+};

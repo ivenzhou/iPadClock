@@ -32,6 +32,8 @@ python3 -m http.server 8000
 | --- | --- |
 | `?testNight=1` | 预览夜间效果 |
 | `?testNight=1&testMoon=15` | 预览农历十五的月相，日期可选 1 至 30 |
+| `?testDate=2027-02-06` | 预览指定日期，沿用所选地点的当前时间 |
+| `?testDate=2026-12-31&testTime=23:59:48` | 从指定时间开始走时，测试跨年 |
 | `?testSun=sunrise` | 预览日出动画 |
 | `?testSun=sunset` | 预览日落动画 |
 
