@@ -428,3 +428,74 @@ header .clock-heading { margin-inline-end: auto; }
 }
 #hand-preview canvas { display: block; width: 100%; margin-bottom: 4px; }
 #gesture-status.error { color: #ffca83; }
+
+.theme-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 9px;
+  min-height: 34px;
+  white-space: nowrap;
+  font-size: .82rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.theme-picker::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #faf9f6 50%, #183239 50%);
+  border: 1px solid var(--line);
+}
+.theme-picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+.theme-picker:focus-within { outline: 2px solid var(--mint); }
+
+:root[data-theme="paper"] {
+  color-scheme: light;
+  color: #101214;
+  background: #faf9f6;
+  --muted: #48535b;
+  --mint: #185e59;
+  --line: #d3d9d9;
+}
+:root[data-theme="paper"] body { background: #faf9f6; }
+:root[data-theme="paper"] .time-row,
+:root[data-theme="paper"] :is(#time, #seconds) {
+  color: #090a0b;
+  opacity: 1;
+  text-shadow: none;
+}
+:root[data-theme="paper"] .weather > div,
+:root[data-theme="paper"] :is(#places, #outfit, #places input, #hand-preview) {
+  background: #fff;
+  border-color: var(--line);
+}
+:root[data-theme="paper"] .forecast { background: var(--line); border-color: var(--line); }
+:root[data-theme="paper"] :is(.forecast > div, #week-forecast li) {
+  background: #f1f5f7;
+  color: #16212a;
+}
+:root[data-theme="paper"] .forecast :is(.label, #forecast-icon) { color: #42596a; }
+:root[data-theme="paper"] :is(.clock-languages button[aria-pressed="true"], #gestures[aria-pressed="true"], #matches button, #outfit button) {
+  background: #e1eeeb;
+  color: var(--mint);
+  border-color: #b5cfca;
+}
+:root[data-theme="paper"] #places button:not(#dismiss, #matches button) { color: white; }
+:root[data-theme="paper"] :is(#humidity-advice, #forecast-humidity-advice, .outfit-advice strong, #place-status, #gesture-status.error) { color: #88480a; }
+:root[data-theme="paper"] .solar-term { color: #226344; }
+:root[data-theme="paper"] .festive { color: #ac2830; }
+:root[data-theme="paper"] #outfit-button, :root[data-theme="paper"] #outfit-button::after { border-color: #547687; }
+@media (min-width: 740px) {
+  :root[data-theme="paper"] #week-forecast { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}

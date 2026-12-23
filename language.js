@@ -178,6 +178,9 @@ const clockTranslations = {
   "大雪": ["大雪", "Major Snow"],
   "冬至": ["冬至", "Winter Solstice"],
   "小寒": ["小寒", "Minor Cold"],
+  "主题": ["主題", "Theme"],
+  "经典深色": ["經典深色", "Classic Dark"],
+  "纸白": ["紙白", "Paper White"],
   "大寒": ["大寒", "Major Cold"],
 };
 

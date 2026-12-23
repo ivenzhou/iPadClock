@@ -14,6 +14,8 @@ Open the clock in Safari and tap **Share → Add to Home Screen**. If **Open as 
 
 Select **繁 / 简 / En** in the top-left corner to switch languages. The browser remembers your choice.
 
+Use **Theme** beside the language buttons to switch between Classic Dark (default) and Paper White. The browser remembers your choice.
+
 When it is raining, the weather panel shows when rain is expected to stop. Times later today display as `14:00`, dates within the next seven days as `Thu 14:00`, and dates beyond seven days as month and day followed by the time.
 
 ## Local preview

@@ -8,14 +8,21 @@
   <meta name="theme-color" content="#0c151c">
   <meta name="clock-version" content="">
   <title>日历钟</title>
-  <link rel="stylesheet" href="clock.css?v=66">
+  <script>
+    try {
+      if (localStorage.getItem('clock-theme') === 'paper') {
+        document.documentElement.dataset.theme = 'paper';
+      }
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="clock.css?v=67">
   <script defer src="config.js?v=3"></script>
   <script defer src="holidays.js?v=7"></script>
   <script defer src="vendor/lunar-javascript/lunar.js?v=1.7.8"></script>
-  <script defer src="language.js?v=18"></script>
+  <script defer src="language.js?v=19"></script>
   <script defer src="location.js?v=2"></script>
   <script defer src="new-year.js?v=3"></script>
-  <script defer src="clock.js?v=67"></script>
+  <script defer src="clock.js?v=68"></script>
   <script defer src="gestures.js?v=12"></script>
 </head>
 <body>
@@ -28,6 +35,13 @@
           <button type="button" data-clock-language="zh-Hans" aria-label="简体中文">简</button>
           <button type="button" data-clock-language="en" aria-label="English">En</button>
         </div>
+        <label class="theme-picker">
+          <span aria-hidden="true">Theme ⌄</span>
+          <select id="clock-theme" aria-label="主题">
+            <option value="classic" data-clock-text>经典深色</option>
+            <option value="paper" data-clock-text>纸白</option>
+          </select>
+        </label>
       </div>
       <span id="gesture-status" role="status"></span>
       <label id="skeleton-option" hidden>

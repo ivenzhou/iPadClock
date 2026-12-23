@@ -196,6 +196,7 @@ function renderClock(now = clockNow()) {
 function animateFullHour() {
   if (document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
+  const digitOpacity = Number(getComputedStyle(byId('time')).opacity);
   const digits = [byId('time'), byId('seconds')];
   const bounds = digits.map(element => element.getBoundingClientRect());
   const left = Math.min(...bounds.map(rect => rect.left));
@@ -225,10 +226,10 @@ function animateFullHour() {
     const deltaY = viewportHeight / 2 - digitY + (digitY - centerY) * scale;
     const transform = `translate(${deltaX}px, ${deltaY}px) scale(${scale})`;
     element.animate([
-      { transform: 'none', opacity: .55, easing: 'ease-in-out' },
+      { transform: 'none', opacity: digitOpacity, easing: 'ease-in-out' },
       { transform, opacity: 1, offset: .3 },
       { transform, opacity: 1, offset: .7, easing: 'ease-in-out' },
-      { transform: 'none', opacity: .55 },
+      { transform: 'none', opacity: digitOpacity },
     ], options);
   });
 }
@@ -483,14 +484,15 @@ function drawSunPath(now = clockNow()) {
     return horizon - height * .33 * Math.sin((time - sunrise) / (sunset - sunrise) * Math.PI);
   };
 
+  const paper = document.documentElement.dataset.theme === 'paper';
   const sky = ctx.createLinearGradient(0, 0, 0, horizon);
-  sky.addColorStop(0, daylight ? '#283f4c' : '#101a26');
-  sky.addColorStop(1, daylight ? '#405563' : '#1a2732');
+  sky.addColorStop(0, paper ? '#f1f5f8' : daylight ? '#283f4c' : '#101a26');
+  sky.addColorStop(1, paper ? '#fffefb' : daylight ? '#405563' : '#1a2732');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, width, horizon);
-  ctx.fillStyle = daylight ? '#141d25' : '#0b1119';
+  ctx.fillStyle = paper ? '#faf9f6' : daylight ? '#141d25' : '#0b1119';
   ctx.fillRect(0, horizon, width, height - horizon);
-  ctx.strokeStyle = daylight ? '#adc5d55c' : '#adc5d53d';
+  ctx.strokeStyle = paper ? '#ccd3d7' : daylight ? '#adc5d55c' : '#adc5d53d';
   ctx.beginPath();
   ctx.moveTo(0, horizon);
   ctx.lineTo(width, horizon);
@@ -498,7 +500,7 @@ function drawSunPath(now = clockNow()) {
 
   ctx.font = '13px system-ui';
   ctx.textAlign = 'center';
-  ctx.fillStyle = daylight ? '#bdcbd5' : '#788895';
+  ctx.fillStyle = paper ? '#46535b' : daylight ? '#bdcbd5' : '#788895';
   ctx.setLineDash([3, 4]);
   const peak = (sunrise + sunset) / 2;
   for (const minutes of [sunrise, peak, sunset]) {
@@ -513,7 +515,7 @@ function drawSunPath(now = clockNow()) {
     ctx.stroke();
   }
   ctx.setLineDash([]);
-  const dayArc = daylight ? '#d9e7efad' : '#a9bec766';
+  const dayArc = paper ? '#9eabb3' : daylight ? '#d9e7efad' : '#a9bec766';
   for (const [start, end, color] of [[0, sunrise, '#90a9bb55'], [sunrise, sunset, dayArc], [sunset, 1440, '#90a9bb55']]) {
     ctx.strokeStyle = color;
     ctx.lineWidth = 2.5;
@@ -526,7 +528,7 @@ function drawSunPath(now = clockNow()) {
     ctx.stroke();
   }
 
-  ctx.fillStyle = daylight ? '#fff3bd' : '#aabed6';
+  ctx.fillStyle = paper ? (daylight ? '#de8616' : '#506683') : daylight ? '#fff3bd' : '#aabed6';
   ctx.shadowColor = ctx.fillStyle;
   ctx.shadowBlur = daylight ? 17 : 7;
   ctx.beginPath();
@@ -895,7 +897,21 @@ outfitDialog.addEventListener('close', () => clearTimeout(outfitCloseTimer));
 byId('location').textContent = clockConfig.mode ? place : translateClock(place);
 renderClock();
 renderForecast();
-drawSunPath();
+const themePicker = byId('clock-theme');
+function applyClockTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const paper = theme === 'paper';
+  document.querySelector('meta[name="theme-color"]').content = paper ? '#faf9f6' : '#0c151c';
+  document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').content =
+    paper ? 'default' : 'black-translucent';
+  drawSunPath();
+}
+themePicker.value = document.documentElement.dataset.theme || 'classic';
+applyClockTheme(themePicker.value);
+themePicker.addEventListener('change', () => {
+  applyClockTheme(themePicker.value);
+  try { localStorage.setItem('clock-theme', themePicker.value); } catch {}
+});
 const sunPreview = previewParams.get('testSun');
 if (sunEvents.includes(sunPreview)) playSunAnimation(sunPreview);
 setInterval(() => {
