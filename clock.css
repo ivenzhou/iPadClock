@@ -499,3 +499,13 @@ header .clock-heading { margin-inline-end: auto; }
 @media (min-width: 740px) {
   :root[data-theme="paper"] #week-forecast { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 }
+
+/* The same pale SVGs appear in pictures, the weekly strip and outfit advice. */
+:root[data-theme="paper"] :is(#icon, #forecast-icon, .week-icon) img {
+  filter: brightness(.53) saturate(2.3);
+}
+:root[data-theme="paper"] :is(#icon, #forecast-icon, .week-icon) img[src*="/clear-day.svg"] {
+  filter: brightness(.78) saturate(1.6);
+}
+:root[data-theme="paper"] #outfit-button img { filter: brightness(.65) saturate(1.5); }
+:root[data-theme="paper"] #sky-weather:not([data-effect="sun"]) { filter: brightness(.58); }

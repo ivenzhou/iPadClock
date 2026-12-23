@@ -515,8 +515,9 @@ function drawSunPath(now = clockNow()) {
     ctx.stroke();
   }
   ctx.setLineDash([]);
-  const dayArc = paper ? '#9eabb3' : daylight ? '#d9e7efad' : '#a9bec766';
-  for (const [start, end, color] of [[0, sunrise, '#90a9bb55'], [sunrise, sunset, dayArc], [sunset, 1440, '#90a9bb55']]) {
+  const dayArc = paper ? '#788895' : daylight ? '#d9e7efad' : '#a9bec766';
+  const nightArc = paper ? '#8595a2' : '#90a9bb55';
+  for (const [start, end, color] of [[0, sunrise, nightArc], [sunrise, sunset, dayArc], [sunset, 1440, nightArc]]) {
     ctx.strokeStyle = color;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
